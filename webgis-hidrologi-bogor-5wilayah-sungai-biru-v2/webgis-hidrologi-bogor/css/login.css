@@ -1,0 +1,82 @@
+/* Tampilan halaman masuk (login). Dipakai bersama js/login.js */
+
+/* Selama belum masuk: isi halaman disembunyikan (tetap punya ukuran, supaya peta Leaflet tidak rusak) */
+html.terkunci { overflow: hidden; }
+html.terkunci body { visibility: hidden; }
+
+#layarLogin {
+  visibility: visible;
+  position: fixed; inset: 0; z-index: 100000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
+  background: linear-gradient(135deg, #0b3d5c 0%, #0e7490 55%, #0e9aa7 100%);
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+.kartu-login {
+  width: min(400px, 100%);
+  background: #fff; border-radius: 22px; padding: 32px 30px 28px;
+  box-shadow: 0 24px 60px rgba(0, 20, 40, .35);
+  color: #17303d;
+}
+.logo-login {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #0e9aa7, #0b3d5c);
+}
+.logo-login svg { width: 30px; height: 30px; }
+.kartu-login h1 { text-align: center; font-size: 22px; font-weight: 700; color: #0b3d5c; }
+.sub-login { text-align: center; color: #5d7480; font-size: 13.5px; margin: 2px 0 22px; }
+
+.kartu-login label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+.kartu-login input[type="text"],
+.kartu-login input[type="password"] {
+  width: 100%; padding: 11px 14px; font: inherit; font-size: 14.5px;
+  border: 1.5px solid #dbe8ee; border-radius: 12px; background: #f8fbfc; color: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.kartu-login input:focus { outline: none; border-color: #0e9aa7; box-shadow: 0 0 0 3px rgba(14, 154, 167, .2); background: #fff; }
+
+.kolom-sandi { position: relative; }
+.kolom-sandi input { padding-right: 78px; }
+.kolom-sandi button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; color: #0e7490; font: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 6px 10px; border-radius: 8px; cursor: pointer;
+}
+.kolom-sandi button:hover { background: #e6f4f6; }
+
+.kartu-login .ingat { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #5d7480; margin: 14px 0 4px; cursor: pointer; }
+.kartu-login .ingat input { width: 16px; height: 16px; accent-color: #0e9aa7; }
+
+.galat-login {
+  margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+  background: #fdecee; color: #b3202c; font-size: 13px; font-weight: 500;
+}
+.galat-login[hidden] { display: none; }
+
+.tombol-login {
+  width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer;
+  background: linear-gradient(90deg, #0b3d5c, #0e9aa7);
+  box-shadow: 0 6px 18px rgba(14, 154, 167, .35);
+  transition: transform .15s, opacity .15s;
+}
+.tombol-login:hover:not(:disabled) { transform: translateY(-1px); }
+.tombol-login:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Tombol Keluar di menu header */
+.nav a.nav-keluar { background: rgba(255, 255, 255, .16); margin-left: 6px; }
+.nav a.nav-keluar:hover { background: rgba(255, 255, 255, .3); }
+
+/* Tombol Login di menu header (di sebelah "Data") */
+.nav a.nav-login { border: 1.5px solid rgba(255, 255, 255, .75); margin-left: 6px; padding: 6px 18px; font-weight: 600; }
+.nav a.nav-login:hover { background: #fff; color: #0b3d5c; }
+
+/* Tombol tutup jendela login (hanya bila login tidak wajib) */
+.kartu-login { position: relative; }
+.tutup-login {
+  position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: transparent; color: #5d7480; font-size: 24px; line-height: 1; cursor: pointer;
+}
+.tutup-login:hover { background: #eef4f7; color: #17303d; }

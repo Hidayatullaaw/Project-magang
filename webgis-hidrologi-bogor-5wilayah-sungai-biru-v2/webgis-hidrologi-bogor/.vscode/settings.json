@@ -1,0 +1,10 @@
+{
+  "liveServer.settings.port": 5500,
+  "files.associations": {
+    "*.geojson": "json"
+  },
+  "search.exclude": {
+    "data/vektor.js": true
+  },
+  "editor.wordWrap": "off"
+}

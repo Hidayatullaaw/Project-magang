@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!--
+  WEBGIS HIDROLOGI KABUPATEN BOGOR
+  Buka folder ini di VS Code, lalu klik "Go Live" (ekstensi Live Server) atau klik dua kali index.html.
+  Struktur folder:
+    index.html            halaman (header, peta, data, footer)
+    css/style.css         tampilan
+    js/config.js          pengaturan layer, warna, sumber data
+    js/app.js             logika peta (biasanya tidak perlu diubah)
+    data/tma.js           ISI: bacaan tinggi muka air Katulampa & Depok
+    data/data-sendiri.js  ISI (opsional): GeoJSON milikmu
+    data/vektor.js        batas wilayah, sungai, titik pantau (sudah terisi)
+-->
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebGIS Hidrologi Bogor · Depok · Bekasi</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/tampilan.css">
+  <script src="js/login.js"></script>
+</head>
+<body>
+
+  <!-- Kumpulan ikon (dipakai lewat <svg class="i"><use href="#i-nama"/></svg>) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-tetes" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+      <symbol id="i-peta" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></symbol>
+      <symbol id="i-lapis" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+      <symbol id="i-hujan" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6M8 14v6M12 16v6"/></symbol>
+      <symbol id="i-grafik" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+      <symbol id="i-gelombang" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
+      <symbol id="i-satelit" viewBox="0 0 24 24"><path d="M4 10a7.31 7.31 0 0 0 10 10Z"/><path d="m9 15 3-3"/><path d="M17 13a6 6 0 0 0-6-6"/><path d="M21 13A10 10 0 0 0 11 3"/></symbol>
+      <symbol id="i-kalender" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+      <symbol id="i-cari" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-tabel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+      <symbol id="i-kompas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+      <symbol id="i-daftar" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ================= HEADER ================= -->
+  <header class="header">
+    <a href="#peta" class="logo">
+      <!-- Taruh logo resmi di img/logo.png; bila tidak ada, ikon tetes air dipakai -->
+      <img class="logo-gambar" src="img/logo.png" alt="" hidden onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.remove()">
+      <svg class="i logo-ikon" aria-hidden="true"><use href="#i-tetes"/></svg>
+      <span class="logo-teks">
+        <b id="judulApp">UPTD Sumber Daya Air</b>
+        <small id="subjudulApp">Bogor · Depok · Bekasi</small>
+      </span>
+    </a>
+
+    <nav class="nav">
+      <a href="#peta">Peta</a>
+      <a href="#ringkasan">Ringkasan</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#data">Data</a>
+    </nav>
+  </header>
+
+<main>
+    <!-- ================= PETA ================= -->
+    <section id="peta" class="peta-app">
+      <div class="gis-layout" id="gisLayout">
+        <!-- ---------- PANEL KIRI ---------- -->
+        <aside class="panel" id="panel" aria-label="Panel layer">
+
+          <details class="blok b-cari" open>
+            <summary><svg class="i"><use href="#i-cari"/></svg><span>Cari lokasi</span></summary>
+            <div class="blok-isi">
+              <form id="form-cari" autocomplete="off">
+                <label class="sr" for="input-cari">Cari lokasi</label>
+                <input type="search" id="input-cari" placeholder="Kecamatan, pos, titik pantau">
+                <button type="submit">Cari</button>
+              </form>
+              <ul id="hasil-cari" class="hasil-cari"></ul>
+            </div>
+          </details>
+
+          <!-- Blok Hidrologi dan Peta Dasar (layer) dibuat otomatis dari KONFIGURASI (js/config.js) -->
+          <div id="daftarGrup"></div>
+
+          <details class="blok b-dasar">
+            <summary><svg class="i"><use href="#i-kompas"/></svg><span>Basemap</span></summary>
+            <div class="blok-isi">
+              <div class="pil-grup" id="pilihDasar" role="radiogroup" aria-label="Basemap"></div>
+            </div>
+          </details>
+
+          <div class="tombol-baris panel-aksi">
+            <a href="#data" class="btn-kecil">Tabel atribut</a>
+            <button type="button" id="btn-reset" class="btn-kecil btn-abu">Reset tampilan</button>
+          </div>
+        </aside>
+
+        <!-- ---------- PETA ---------- -->
+        <div class="map-wrap" id="mapWrap">
+          <div id="map" aria-label="Peta"></div>
+          <div id="status-peta" class="status-peta" hidden></div>
+          <div id="koordinat-kursor" class="koordinat-kursor">Arahkan kursor ke peta</div>
+
+          <details class="legenda-melayang">
+            <summary><svg class="i"><use href="#i-daftar"/></svg><span>Legenda</span></summary>
+            <div class="legenda-isi" id="legenda"><p class="kosong">Belum ada layer yang menyala.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RINGKASAN ================= -->
+    <section id="ringkasan" class="section ringkasan">
+      <div class="ringkasan-isi">
+        <div class="ringkasan-teks">
+          <h2>Ringkasan kondisi hidrologi</h2>
+          <p>Curah hujan per kecamatan dan prakiraan 7 hari dari Open-Meteo, debit sungai utama dari GloFAS, serta pos duga air Ciliwung.</p>
+        </div>
+        <div class="hero-statistik">
+          <div><b id="hero-pch">–</b><span>Kecamatan dipantau hujan</span></div>
+          <div><b id="hero-pda">–</b><span>Sungai utama dipantau debit</span></div>
+          <div><b id="hero-siaga">–</b><span>Kecamatan hujan lebat (24 jam)</span></div>
+          <div><b id="hero-km">–</b><span>Km jaringan sungai</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FITUR ================= -->
+    <section id="fitur" class="section">
+      <div class="judul-section">
+        <h2>Fitur</h2>
+      </div>
+
+      <div class="fitur-grid">
+        <a href="#peta" class="fitur"><i><svg class="i"><use href="#i-peta"/></svg></i><h3>Peta Interaktif</h3><p>Zoom, geser, layar penuh, dan enam pilihan peta dasar.</p></a>
+        <a href="#peta" class="fitur"><i><svg class="i"><use href="#i-gelombang"/></svg></i><h3>Peta Dasar</h3><p>Batas wilayah, sungai, DAS (KLHK), wilayah sungai &amp; situ (PUPR), daerah dan saluran irigasi.</p></a>
+        <a href="#data" class="fitur"><i><svg class="i"><use href="#i-hujan"/></svg></i><h3>Hujan per Kecamatan</h3><p>Curah hujan 24 jam, grafik 14 hari, dan prakiraan besok–lusa.</p></a>
+        <a href="#data" class="fitur"><i><svg class="i"><use href="#i-grafik"/></svg></i><h3>Debit Sungai Utama</h3><p>Debit simulasi GloFAS 30 hari terakhir dan prakiraan 14 hari.</p></a>
+        <a href="#peta" class="fitur"><i><svg class="i"><use href="#i-satelit"/></svg></i><h3>Peta Hujan Harian</h3><p>Raster curah hujan 7 hari terakhir dan hujan satelit GPM IMERG.</p></a>
+        <a href="#peta" class="fitur"><i><svg class="i"><use href="#i-kalender"/></svg></i><h3>Prediksi Hujan</h3><p>Raster prakiraan curah hujan harian sampai 7 hari ke depan.</p></a>
+        <a href="#peta" class="fitur"><i><svg class="i"><use href="#i-cari"/></svg></i><h3>Pencarian Lokasi</h3><p>Cari kecamatan, situ, DAS, titik pantau, atau pos duga air.</p></a>
+        <a href="#data" class="fitur"><i><svg class="i"><use href="#i-tabel"/></svg></i><h3>Tabel Atribut</h3><p>Cari, urutkan, unduh CSV, lalu klik baris untuk zoom ke peta.</p></a>
+      </div>
+    </section>
+
+    <!-- ================= WILAYAH ================= -->
+    <section class="section wilayah" hidden>
+      <div class="chip-baris" id="chipWilayah"></div>
+    </section>
+
+    <!-- ================= DATA ================= -->
+    <section id="data" class="section section-info">
+      <div class="judul-section">
+        <h2>Data Hidrologi Kabupaten Bogor</h2>
+        <p class="waktu-data" id="waktuData">Mengambil data cuaca &amp; debit…</p>
+      </div>
+
+      <div id="statistik" class="stat-grid"></div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-atribut" role="tab" aria-selected="true">Tabel atribut</button>
+        <button type="button" class="tab-btn" data-tab="tab-hujan" role="tab" aria-selected="false">Curah hujan</button>
+        <button type="button" class="tab-btn" data-tab="tab-debit" role="tab" aria-selected="false">Debit sungai</button>
+        <button type="button" class="tab-btn" data-tab="tab-tma" role="tab" aria-selected="false">Tinggi muka air</button>
+      </div>
+
+      <div id="tab-atribut" class="tab-pane active">
+        <div class="tabel-alat">
+          <label class="sr" for="pilihTabel">Layer</label>
+          <select id="pilihTabel"></select>
+          <label class="sr" for="cariTabel">Cari di tabel</label>
+          <input id="cariTabel" type="search" placeholder="Cari di tabel…" autocomplete="off">
+          <span class="tabel-info" id="infoTabel"></span>
+          <button type="button" class="btn-kecil" id="tblUnduh">Unduh CSV</button>
+        </div>
+        <div class="tabel-bungkus tabel-tinggi"><table id="tabelAtribut"></table></div>
+        <p class="keterangan-tabel">Klik judul kolom untuk mengurutkan. Klik baris untuk melihat fiturnya di peta.</p>
+      </div>
+      <div id="tab-hujan" class="tab-pane"><p class="kosong">Memuat…</p></div>
+      <div id="tab-debit" class="tab-pane"><p class="kosong">Memuat…</p></div>
+      <div id="tab-tma" class="tab-pane"><p class="kosong">Memuat…</p></div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <p>WebGIS Hidrologi Kabupaten Bogor &middot; Informasi Geospasial</p>
+    <button type="button" class="tautan-footer" id="btnSumber">Sumber data</button>
+  </footer>
+
+  <dialog class="dialog" id="dialogSumber" aria-labelledby="sumberJudul">
+    <div class="dialog-kepala">
+      <h2 id="sumberJudul">Sumber data</h2>
+      <button class="dialog-tutup" type="button" data-tutup-sumber aria-label="Tutup">&times;</button>
+    </div>
+    <div class="dialog-isi sumber-daftar">
+      <span>Batas kabupaten, kecamatan &amp; jaringan sungai: file GeoJSON pengguna (sungai berformat HydroRIVERS).</span>
+      <span>Curah hujan &amp; prediksi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), estimasi model, bukan alat ukur.</span>
+      <span>Debit sungai: GloFAS v4 Copernicus lewat Open-Meteo Flood API (simulasi).</span>
+      <span>Batas siaga Katulampa &amp; Depok: skema BPBD DKI Jakarta. Hujan satelit: NASA GPM IMERG.</span>
+      <span>Wilayah sungai, situ &amp; daerah irigasi: Kementerian PUPR (portal SIGI). DAS: KLHK (Satu Peta Jabar / InaRISK BNPB).</span>
+      <span>Pos curah hujan &amp; pos duga air: Dinas SDA Jawa Barat.</span>
+      <span>Saluran irigasi: &copy; OpenStreetMap contributors (ODbL).</span>
+      <span>Batas kabupaten/kota &amp; kecamatan Bodebek: Badan Informasi Geospasial (BIG), geoservices.big.go.id (batas kabupaten/kota skala 1:50.000).</span>
+      <span>Peta Lokasi Situ Bodebek: dokumen Inventarisasi Situ Bodebek (peta cetak), difoto lalu digeoreferensi; posisi bisa bergeser sekitar 0,3–1 km. Titik situ Bodebek: SIGI Kementerian PUPR (diunduh 1 Desember 2026).</span>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="dialogInfo" aria-labelledby="infoJudul">
+    <div class="dialog-kepala">
+      <h2 id="infoJudul"></h2>
+      <button class="dialog-tutup" type="button" data-tutup aria-label="Tutup">&times;</button>
+    </div>
+    <div class="dialog-isi" id="infoIsi"></div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/unduh-peta.js"></script>
+ <script src="js/kecamatan-lengket.js"></script>
+
+  <!-- Data (folder data/) dimuat dulu, lalu pengaturan dan aplikasi -->
+  <script src="data/vektor.js"></script>
+  <script src="data/tma.js"></script>
+  <script src="data/data-sendiri.js"></script>
+  <script src="js/tampilan.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
