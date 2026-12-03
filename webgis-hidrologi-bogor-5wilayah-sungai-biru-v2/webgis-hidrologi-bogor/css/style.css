@@ -380,3 +380,31 @@ td.kosong { text-align: center; padding: 24px; cursor: default; }
 .leaflet-tooltip.label-wilayah { background: none; border: 0; box-shadow: none; padding: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
   text-transform: uppercase; color: #7d8a93; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff; white-space: nowrap; }
 .leaflet-tooltip.label-wilayah::before { display: none; }
+
+/* ============ KATALOG DATA, PROVENANSI & PROFIL STASIUN ============ */
+.footer-aksi { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+.dialog.dialog-katalog { width: min(1120px, calc(100vw - 32px)); }
+.katalog-alat { margin-top: 4px; }
+.katalog-alat input { flex: 1 1 260px; width: auto; min-width: 200px; }
+.katalog-bungkus { max-height: 55vh; overflow: auto; }
+.katalog-bungkus table { min-width: 980px; }
+.katalog-bungkus th { cursor: default; }
+.katalog-bungkus td { vertical-align: top; white-space: normal; }
+.katalog-bungkus td small { color: var(--abu); font-size: 11.5px; }
+.katalog-status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.katalog-status.ok { background: #e3f5e8; color: #1f7a3f; }
+.katalog-status.warn { background: #fff3d6; color: #8a5a00; }
+.katalog-status.bad { background: #fde7e7; color: #a12a2a; }
+.katalog-belum { margin: 8px 0 0; padding-left: 20px; font-size: 13px; color: var(--abu); }
+.katalog-belum li { margin-bottom: 6px; }
+.katalog-belum b { color: var(--teks); }
+.katalog-belum small { color: var(--ungu); }
+
+.prov { border-left: 3px solid #cfe3ea; padding-left: 8px; }
+.profil-stasiun { margin-top: 10px; border-top: 1px solid var(--garis); padding-top: 8px; }
+.profil-stasiun summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--laut); }
+.profil-stasiun table { margin-top: 6px; font-size: 12.5px; }
+.profil-stasiun td { padding: 3px 8px 3px 0; border: 0; white-space: normal; vertical-align: top; }
+.profil-stasiun td:first-child { color: var(--abu); width: 42%; }
+.profil-stasiun td:last-child { text-align: left; }

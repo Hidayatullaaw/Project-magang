@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | Document status | As-is documentation of the current local codebase |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-03 |
 | Product name | WebGIS Hidrologi Bogor · Depok · Bekasi (Bodebek) |
 | Repository root | `C:\InternSDA\webgis-hidrologi-bogor-5wilayah-sungai-biru-v2\webgis-hidrologi-bogor` |
@@ -1108,8 +1108,9 @@ These are observations, not change requests.
 | File | Responsibility |
 |---|---|
 | `index.html` | Page structure, script order, static dialogs, SVG icon sprite |
-| `js/config.js` | Product title, map settings, categories, layer registry, service definitions |
-| `js/app.js` | Layer lifecycle, data loaders, map rendering, popups, charts, search, table, summary, exports |
+| `js/config.js` | Product title, map settings, categories, layer registry, service definitions, catalog metadata, station defaults |
+| `js/app.js` | Layer lifecycle, data loaders, map rendering, popups, charts, search, table, summary, exports, metadata/provenance/station profile |
+| `js/katalog.js` | Catalog dialog, filtering, `catalog.json` download |
 | `js/login.js` | Local account list, SHA-256 hashing, session storage, login UI, nav button |
 | `js/tampilan.js` | Label collision avoidance, source dialog, mobile panel default |
 | `js/unduh-peta.js` | PDF capture and download control |
@@ -1119,8 +1120,11 @@ These are observations, not change requests.
 | `css/login.css` | Login overlay and lock-screen styles |
 | `data/vektor.js` | Static GeoJSON: boundaries, rivers, stations, situ, DAS labels |
 | `data/tma.js` | Manual TMA CSV string |
+| `data/stasiun.js` | Known station identity profiles (code, type, basin, region codes) |
 | `data/data-sendiri.js` | Optional local GeoJSON overrides |
 | `data/peta-situ-bodebek.png` | Georeferenced scanned situ map overlay |
+| `catalog.json` | Machine-readable dataset index generated from `KONFIG.katalog` |
+| `scripts/buat-katalog.js` | Node script that regenerates `catalog.json` |
 | `README.md` | User/maintainer guide and data source notes |
 
 ### 12.2 Data counts (verified from `data/vektor.js`)
@@ -1164,3 +1168,69 @@ To execute the acceptance criteria manually:
 3. Use a modern Chromium/Firefox browser with developer tools available.
 4. For TMA tests, prepare a temporary valid `data/tma.js` payload and restore the shipped empty file afterward.
 5. For login tests, use the documented demo account in `js/login.js` and clear `webgis-sesi` between scenarios.
+
+---
+
+## 13. Phase 0 addendum — catalog, metadata, provenance, station profile
+
+**Date:** 2026-12-03
+**Reference:** `sisda_feature_map.md` (S-01–S-16, F-A–F-F)
+**Gap checklist:** `GAP_ANALYSIS.md`
+
+The application now includes four static-compatible additions derived from the reference’s reusable requirements. No backend, database, hazard layer, or IoT ingestion was added.
+
+### 13.1 F-A — Layer metadata registry
+
+- `KONFIG.katalog` in `js/config.js` holds one entry for each of the 23 layers.
+- Fields: `slug`, `deskripsi`, `satuan`, `instansi`, `frekuensi`, `diperbarui`, `lisensi`, `publik`, `geometri`, `status`, `ekspor`, `provenansi`, `catatan`.
+- The layer info dialog (`ⓘ`) renders a **Metadata dataset** block.
+- Unknown values are stated as “Tidak tersedia”; they are not fabricated.
+
+### 13.2 F-B — Station profile
+
+- `data/stasiun.js` stores known station identity for `pda` (`PDA-KTL`, `PDA-DPK`).
+- `KONFIG.profilStasiun` supplies layer-level defaults for `pda`, `pch_dsda`, `pda_dsda`, `titik_hujan`, and `titik_debit`.
+- Station popups render a collapsible **Profil stasiun** table: code, type, data mode, active status, elevation, basin, regency/district codes, installation date, and coordinates.
+- Missing fields are listed as “Belum tersedia” with an explicit note that they are not filled with guesses.
+
+### 13.3 F-C — Provenance
+
+- Each layer has `provenansi` metadata: source, quality flag, observation basis, and ingestion note.
+- Quality labels: `raw` → “Mentah (belum diverifikasi)”, `verified` → “Terverifikasi”, `estimated` → “Estimasi model”.
+- Measurement popups show source, quality, observation time, and ingestion note.
+- The info dialog shows a **Provenansi** block.
+- Per-record `ingested_at` is not stored because the app has no database; the ingestion note describes when the client fetched the data.
+
+### 13.4 F-E — Catalog and export index
+
+- Footer button **Katalog data** opens a searchable table of all 23 datasets.
+- Columns: dataset, group, geometry, agency, update frequency, licence, status, actions.
+- Actions open the attribute table or the layer info dialog.
+- **Unduh catalog.json** generates the machine-readable index in the browser.
+- `catalog.json` is also checked in and regenerated with `node scripts/buat-katalog.js`.
+- Existing CSV, GeoJSON, and PDF exports remain unchanged.
+
+### 13.5 S-14 — Ecosystem linkage
+
+- The source dialog now links to Open Data Jabar, Satu Data Jabar, Satu Peta Jabar, and Dashboard Jabar, with a note that these are ecosystem references, not data sources for this application.
+- The source dialog links to the catalog dialog.
+
+### 13.6 Still blocked
+
+| Item | Reason |
+|---|---|
+| S-03 / F-D flood hazard | No methodology or class definitions; no hazard layer shipped. |
+| S-06 manual rainfall stations | No dataset or manual-entry workflow. |
+| S-09 general weather satellite | Only NASA GPM IMERG rainfall is available. |
+| S-11 realtime IoT ingestion | No backend, database, or IoT API. |
+| S-15 / F-F access-restriction page | No access policy or blocking layer. |
+| S-16 ecosystem dataset counts | SISDA-wide metrics, not application data. |
+
+### 13.7 Acceptance checks
+
+1. Open `index.html` over HTTP.
+2. Footer → **Katalog data**: 23 rows, search works, **Unduh catalog.json** downloads a valid JSON file with `datasets` and `not_available`.
+3. Open any layer `ⓘ`: **Metadata dataset** and **Provenansi** blocks are present.
+4. Open a `pda` station popup: **Profil stasiun** shows `PDA-KTL`, type, mode, active status, basin, regency code, and coordinates; missing fields are labelled.
+5. Open a rainfall or TMA measurement popup: source, quality, observation time, and ingestion note are visible.
+6. `node --check` passes for `js/config.js`, `js/app.js`, `js/katalog.js`, and `data/stasiun.js`.

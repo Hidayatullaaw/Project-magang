@@ -196,7 +196,10 @@
   <!-- ================= FOOTER ================= -->
   <footer class="footer">
     <p>WebGIS Hidrologi Kabupaten Bogor &middot; Informasi Geospasial</p>
-    <button type="button" class="tautan-footer" id="btnSumber">Sumber data</button>
+    <div class="footer-aksi">
+      <button type="button" class="tautan-footer" id="btnKatalog">Katalog data</button>
+      <button type="button" class="tautan-footer" id="btnSumber">Sumber data</button>
+    </div>
   </footer>
 
   <dialog class="dialog" id="dialogSumber" aria-labelledby="sumberJudul">
@@ -214,6 +217,26 @@
       <span>Saluran irigasi: &copy; OpenStreetMap contributors (ODbL).</span>
       <span>Batas kabupaten/kota &amp; kecamatan Bodebek: Badan Informasi Geospasial (BIG), geoservices.big.go.id (batas kabupaten/kota skala 1:50.000).</span>
       <span>Peta Lokasi Situ Bodebek: dokumen Inventarisasi Situ Bodebek (peta cetak), difoto lalu digeoreferensi; posisi bisa bergeser sekitar 0,3–1 km. Titik situ Bodebek: SIGI Kementerian PUPR (diunduh 1 Desember 2026).</span>
+      <span>Ekosistem data: <a href="https://opendata.jabarprov.go.id/" target="_blank" rel="noopener">Open Data Jabar</a> · <a href="https://satudata.jabarprov.go.id/" target="_blank" rel="noopener">Satu Data Jabar</a> · <a href="https://satupeta.jabarprov.go.id/" target="_blank" rel="noopener">Satu Peta Jabar</a> · <a href="https://dashboard.jabarprov.go.id/" target="_blank" rel="noopener">Dashboard Jabar</a>. Tautan ini adalah rujukan ekosistem, bukan sumber data aplikasi.</span>
+      <span><button type="button" class="tautan-tombol" data-buka-katalog>Buka katalog data</button> untuk melihat metadata, lisensi, dan tautan unduhan tiap layer.</span>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog-katalog" id="dialogKatalog" aria-labelledby="katalogJudul">
+    <div class="dialog-kepala">
+      <h2 id="katalogJudul">Katalog data</h2>
+      <button class="dialog-tutup" type="button" data-tutup-katalog aria-label="Tutup">&times;</button>
+    </div>
+    <div class="dialog-isi">
+      <p id="katalogRingkas" class="keterangan-tabel"></p>
+      <div class="tabel-alat katalog-alat">
+        <label class="sr" for="katalogCari">Cari dataset</label>
+        <input id="katalogCari" type="search" placeholder="Cari nama, instansi, atau lisensi…" autocomplete="off">
+        <button type="button" class="btn-kecil" id="katalogUnduh">Unduh catalog.json</button>
+      </div>
+      <div class="tabel-bungkus katalog-bungkus"><table id="katalogTabel"></table></div>
+      <p class="keterangan-tabel">CSV diunduh dari tab Tabel atribut. GeoJSON diunduh dari dialog ⓘ layer layanan. <code>catalog.json</code> adalah indeks machine-readable untuk kebutuhan integrasi.</p>
+      <div id="katalogBelum"></div>
     </div>
   </dialog>
 
@@ -232,9 +255,11 @@
   <!-- Data (folder data/) dimuat dulu, lalu pengaturan dan aplikasi -->
   <script src="data/vektor.js"></script>
   <script src="data/tma.js"></script>
+  <script src="data/stasiun.js"></script>
   <script src="data/data-sendiri.js"></script>
   <script src="js/tampilan.js"></script>
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/katalog.js"></script>
 </body>
 </html>

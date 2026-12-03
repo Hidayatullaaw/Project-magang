@@ -31,11 +31,14 @@ Tanpa Live Server pun bisa: klik dua kali `index.html`. Komputer harus tersambun
 |---|---|---|
 | `index.html` | Susunan halaman: header, hero, fitur, peta, tabel, footer | Kalau mau ganti teks halaman |
 | `css/style.css` | Warna, huruf, tata letak | Kalau mau ganti tampilan |
-| `js/config.js` | Daftar layer, warna kelas, sumber data | Kalau mau menambah/mengubah layer |
-| `js/app.js` | Logika peta | Tidak perlu |
+| `js/config.js` | Daftar layer, warna kelas, sumber data, metadata katalog | Kalau mau menambah/mengubah layer |
+| `js/app.js` | Logika peta, popup, tabel, provenansi | Tidak perlu |
+| `js/katalog.js` | Dialog “Katalog data” dan unduhan `catalog.json` | Tidak perlu |
 | **`data/tma.js`** | **Bacaan tinggi muka air Katulampa & Depok** | **Ya, diisi sendiri** |
 | **`data/data-sendiri.js`** | **GeoJSON milikmu (DAS, WS, situ, saluran, pos)** | **Opsional** |
+| `data/stasiun.js` | Profil stasiun yang sudah diketahui (kode, tipe, DAS, kode wilayah) | Bila ada data stasiun baru |
 | `data/vektor.js` | Batas kabupaten, 40 kecamatan, sungai, titik pantau | Sudah terisi |
+| `catalog.json` | Indeks machine-readable semua layer | Dibuat ulang dengan `node scripts/buat-katalog.js` |
 
 ## 3. Mengisi bacaan TMA (`data/tma.js`)
 
@@ -94,6 +97,26 @@ Catatan:
 - Server pemerintah dan Overpass kadang sibuk. Bila layer gagal dimuat, keterangan penyebabnya muncul di panel; matikan lalu nyalakan lagi beberapa saat kemudian.
 - Koordinat Bendung Katulampa masih perkiraan (±500 m). Betulkan di `data/vektor.js` bila punya koordinat pastinya (urutan `[bujur, lintang]`).
 - Nilai curah hujan dan debit adalah hasil model, bukan pengukuran alat di pos.
+
+## 5a. Katalog data, metadata, dan provenansi
+
+Tombol **Katalog data** di footer membuka daftar semua layer beserta metadata:
+slug, instansi, frekuensi pembaruan, tanggal terakhir diperbarui, lisensi, akses,
+geometri, status ketersediaan, dan jenis ekspor. Dialog ini juga menyediakan
+tombol **Unduh catalog.json** dan daftar layer yang belum tersedia (misalnya
+Peta Kerawanan Banjir yang menunggu metodologi).
+
+- Metadata ditulis di `KONFIG.katalog` (`js/config.js`). Setiap layer sebaiknya
+  punya entri di sana. Nilai yang belum diketahui ditulis “Tidak tersedia”,
+  bukan dikarang.
+- `catalog.json` adalah indeks machine-readable. Setelah mengubah layer atau
+  metadata, jalankan `node scripts/buat-katalog.js` dari folder aplikasi.
+- Popup pengukuran menampilkan **sumber**, **kualitas data** (`raw`,
+  `verified`, `estimated`), **waktu observasi**, dan **waktu pengambilan**.
+  Ini memenuhi kebutuhan provenance tanpa membuat data baru.
+- Popup pos menampilkan **Profil stasiun** (kode, tipe, mode data, status aktif,
+  DAS, kode kabupaten/kecamatan, elevasi, tanggal terpasang). Field yang belum
+  tersedia ditandai “Belum tersedia”.
 
 ## 6. Bila ada masalah
 

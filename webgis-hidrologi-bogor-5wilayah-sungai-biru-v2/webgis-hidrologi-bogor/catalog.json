@@ -1,0 +1,693 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-12-03",
+  "title": "Katalog data WebGIS Hidrologi Bodebek",
+  "note": "Katalog ini merangkum metadata layer yang tersedia di aplikasi. Nilai yang tidak diketahui ditulis \"Tidak tersedia\" dan tidak diisi dengan perkiraan.",
+  "datasets": [
+    {
+      "id": "pda",
+      "slug": "pos-duga-air-ciliwung",
+      "name": "Pos Duga Air Ciliwung",
+      "description": "Lokasi dua pos duga air Ciliwung (Katulampa dan Depok) beserta batas siaga.",
+      "unit": "cm",
+      "source_agency": "BPBD DKI Jakarta (batas siaga); data/tma.js (input manual)",
+      "update_frequency": "Statis untuk lokasi; nilai TMA manual",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti isi data/tma.js",
+      "licence": "Tidak dinyatakan",
+      "is_public": true,
+      "geometry_type": "Point",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "BPBD DKI Jakarta / Posko Banjir DSDA DKI (rujukan)",
+        "kualitas": "raw",
+        "observasi": "Waktu pada data/tma.js",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Nilai TMA resmi tidak tersedia lewat API terbuka; isi manual di data/tma.js.",
+      "data_key": "pda",
+      "service_url": null
+    },
+    {
+      "id": "pch_dsda",
+      "slug": "pos-curah-hujan-dsda-jabar",
+      "name": "Pos Curah Hujan (Dinas SDA Jabar)",
+      "description": "Lokasi pos curah hujan Dinas SDA Jawa Barat yang berada di Bodebek.",
+      "unit": null,
+      "source_agency": "Dinas Sumber Daya Air Provinsi Jawa Barat",
+      "update_frequency": "Statis (atribut pos)",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan ArcGIS DSDA",
+      "licence": "Sesuai ketentuan Pemprov Jawa Barat",
+      "is_public": true,
+      "geometry_type": "Point",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "ArcGIS Dinas SDA Jawa Barat",
+        "kualitas": "raw",
+        "observasi": "Atribut pos",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "Hanya lokasi dan atribut pos yang tersedia publik, bukan nilai hujan harian.",
+      "data_key": null,
+      "service_url": [
+        "https://arcgis.jabarprov.go.id/arcgis/rest/services/perangkat_daerah/DSDA/MapServer/4",
+        "https://arcgis.jabarprov.go.id/arcgis/rest/services/perangkat_daerah/DSDA/MapServer/8",
+        "https://arcgis.jabarprov.go.id/arcgis/rest/services/perangkat_daerah/DSDA/MapServer/6"
+      ]
+    },
+    {
+      "id": "pda_dsda",
+      "slug": "pos-duga-air-dsda-jabar",
+      "name": "Pos Duga Air (Dinas SDA Jabar)",
+      "description": "Lokasi pos duga air Dinas SDA Jawa Barat yang berada di Bodebek.",
+      "unit": null,
+      "source_agency": "Dinas Sumber Daya Air Provinsi Jawa Barat",
+      "update_frequency": "Statis (atribut pos)",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan ArcGIS DSDA",
+      "licence": "Sesuai ketentuan Pemprov Jawa Barat",
+      "is_public": true,
+      "geometry_type": "Point",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "ArcGIS Dinas SDA Jawa Barat",
+        "kualitas": "raw",
+        "observasi": "Atribut pos",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "Hanya lokasi dan atribut pos yang tersedia publik, bukan nilai TMA harian.",
+      "data_key": null,
+      "service_url": [
+        "https://arcgis.jabarprov.go.id/arcgis/rest/services/perangkat_daerah/DSDA/MapServer/9",
+        "https://arcgis.jabarprov.go.id/arcgis/rest/services/perangkat_daerah/DSDA/MapServer/13",
+        "https://arcgis.jabarprov.go.id/arcgis/rest/services/perangkat_daerah/DSDA/MapServer/11"
+      ]
+    },
+    {
+      "id": "titik_hujan",
+      "slug": "titik-pantau-hujan-kecamatan",
+      "name": "Titik pantau hujan",
+      "description": "Satu titik tengah kecamatan untuk pengambilan estimasi hujan Open-Meteo.",
+      "unit": "mm",
+      "source_agency": "Turunan batas kecamatan BIG; nilai dari Open-Meteo",
+      "update_frequency": "Statis (geometri); nilai mengikuti Open-Meteo",
+      "last_updated_at": null,
+      "last_updated_note": "Geometri: data/vektor.js; nilai: saat halaman dibuka",
+      "licence": "CC BY 4.0 (Open-Meteo)",
+      "is_public": true,
+      "geometry_type": "Point",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "Open-Meteo Forecast API",
+        "kualitas": "estimated",
+        "observasi": "Jam model (WIB)",
+        "diambil": "Saat halaman dibuka; cache 30 menit"
+      },
+      "notes": "Bukan stasiun pengukuran; ini titik kisi model di tengah kecamatan.",
+      "data_key": "titik_hujan",
+      "service_url": null
+    },
+    {
+      "id": "titik_debit",
+      "slug": "titik-pantau-debit-sungai",
+      "name": "Titik pantau debit",
+      "description": "Titik simulasi debit di ruas sungai utama, dipilih dari data HydroRIVERS.",
+      "unit": "m³/s",
+      "source_agency": "HydroRIVERS (geometri); GloFAS Copernicus (nilai)",
+      "update_frequency": "Statis (geometri); nilai harian",
+      "last_updated_at": null,
+      "last_updated_note": "Geometri: data/vektor.js; nilai: saat halaman dibuka",
+      "licence": "HydroRIVERS; Copernicus (atribusi)",
+      "is_public": true,
+      "geometry_type": "Point",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "GloFAS v4 Copernicus via Open-Meteo",
+        "kualitas": "estimated",
+        "observasi": "Tanggal model (harian)",
+        "diambil": "Saat halaman dibuka; cache 30 menit"
+      },
+      "notes": "Bukan stasiun pengukuran; nilai adalah simulasi model.",
+      "data_key": "titik_debit",
+      "service_url": null
+    },
+    {
+      "id": "ch_kec",
+      "slug": "curah-hujan-24-jam-kecamatan",
+      "name": "Curah hujan 24 jam per kecamatan",
+      "description": "Estimasi curah hujan 24 jam terakhir di titik tengah setiap kecamatan.",
+      "unit": "mm",
+      "source_agency": "Open-Meteo Forecast API",
+      "update_frequency": "Setiap 30 menit (cache)",
+      "last_updated_at": null,
+      "last_updated_note": "Saat halaman dibuka",
+      "licence": "CC BY 4.0",
+      "is_public": true,
+      "geometry_type": "Point (nilai per titik)",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "csv"
+      ],
+      "provenance": {
+        "sumber": "Open-Meteo Forecast API",
+        "kualitas": "estimated",
+        "observasi": "Jam model (WIB)",
+        "diambil": "Saat halaman dibuka; cache 30 menit"
+      },
+      "notes": "Estimasi model, bukan hasil alat ukur di pos hujan.",
+      "data_key": null,
+      "service_url": null
+    },
+    {
+      "id": "debit",
+      "slug": "debit-sungai-utama-glofas",
+      "name": "Debit sungai utama (GloFAS)",
+      "description": "Debit sungai simulasi GloFAS untuk enam sungai utama.",
+      "unit": "m³/s",
+      "source_agency": "GloFAS v4 Copernicus via Open-Meteo Flood API",
+      "update_frequency": "Harian; cache 30 menit",
+      "last_updated_at": null,
+      "last_updated_note": "Saat halaman dibuka",
+      "licence": "Copernicus (atribusi)",
+      "is_public": true,
+      "geometry_type": "Point (nilai per titik)",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "csv"
+      ],
+      "provenance": {
+        "sumber": "GloFAS v4 Copernicus via Open-Meteo",
+        "kualitas": "estimated",
+        "observasi": "Tanggal model (harian)",
+        "diambil": "Saat halaman dibuka; cache 30 menit"
+      },
+      "notes": "Simulasi model, bukan status siaga resmi.",
+      "data_key": null,
+      "service_url": null
+    },
+    {
+      "id": "tma_pos",
+      "slug": "tinggi-muka-air-ciliwung",
+      "name": "Tinggi muka air (TMA) Ciliwung",
+      "description": "Tinggi muka air Katulampa dan Depok dari file manual.",
+      "unit": "cm",
+      "source_agency": "BPBD DKI Jakarta (rujukan); data/tma.js (input manual)",
+      "update_frequency": "Manual",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti isi data/tma.js",
+      "licence": "Tidak dinyatakan",
+      "is_public": true,
+      "geometry_type": "Point (nilai per titik)",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [
+        "csv"
+      ],
+      "provenance": {
+        "sumber": "Input manual data/tma.js (rujukan BPBD DKI)",
+        "kualitas": "raw",
+        "observasi": "Waktu pada baris CSV",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Data telemetri resmi tidak tersedia lewat API terbuka.",
+      "data_key": null,
+      "service_url": null
+    },
+    {
+      "id": "ch_lalu",
+      "slug": "curah-hujan-7-hari-terakhir",
+      "name": "Curah hujan 7 hari terakhir",
+      "description": "Raster estimasi curah hujan harian 7 hari terakhir.",
+      "unit": "mm/hari",
+      "source_agency": "Open-Meteo Forecast API",
+      "update_frequency": "Harian; cache 30 menit",
+      "last_updated_at": null,
+      "last_updated_note": "Saat halaman dibuka",
+      "licence": "CC BY 4.0",
+      "is_public": true,
+      "geometry_type": "Raster",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [],
+      "provenance": {
+        "sumber": "Open-Meteo Forecast API",
+        "kualitas": "estimated",
+        "observasi": "Tanggal model",
+        "diambil": "Saat halaman dibuka; cache 30 menit"
+      },
+      "notes": "Estimasi model yang diinterpolasi, bukan citra satelit.",
+      "data_key": null,
+      "service_url": null
+    },
+    {
+      "id": "ch_prediksi",
+      "slug": "prediksi-curah-hujan-7-hari",
+      "name": "Prediksi curah hujan 7 hari",
+      "description": "Raster prakiraan curah hujan harian sampai 7 hari ke depan.",
+      "unit": "mm/hari",
+      "source_agency": "Open-Meteo Forecast API",
+      "update_frequency": "Harian; cache 30 menit",
+      "last_updated_at": null,
+      "last_updated_note": "Saat halaman dibuka",
+      "licence": "CC BY 4.0",
+      "is_public": true,
+      "geometry_type": "Raster",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [],
+      "provenance": {
+        "sumber": "Open-Meteo Forecast API",
+        "kualitas": "estimated",
+        "observasi": "Tanggal model",
+        "diambil": "Saat halaman dibuka; cache 30 menit"
+      },
+      "notes": "Prakiraan model; ketidakpastian meningkat untuk hari yang lebih jauh.",
+      "data_key": null,
+      "service_url": null
+    },
+    {
+      "id": "ch_satelit",
+      "slug": "hujan-satelit-gpm-imerg",
+      "name": "Hujan satelit GPM IMERG (1 hari)",
+      "description": "Estimasi hujan 1 hari dari satelit GPM IMERG Early Run.",
+      "unit": "mm/hari",
+      "source_agency": "NASA GPM IMERG Early Run",
+      "update_frequency": "Harian (layanan NASA)",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan NASA",
+      "licence": "NASA open data",
+      "is_public": true,
+      "geometry_type": "Raster",
+      "status": "sebagian",
+      "group": "Hidrologi",
+      "exports": [],
+      "provenance": {
+        "sumber": "NASA GPM IMERG Early Run",
+        "kualitas": "estimated",
+        "observasi": "Akumulasi 1 hari terakhir",
+        "diambil": "Langsung dari layanan NASA"
+      },
+      "notes": "Citra hujan satelit, bukan citra cuaca umum.",
+      "data_key": null,
+      "service_url": "https://maps.disasters.nasa.gov/ags03/rest/services/GPM_NRT/GPM_NRT_1day/ImageServer"
+    },
+    {
+      "id": "sungai",
+      "slug": "jaringan-sungai",
+      "name": "Jaringan Sungai",
+      "description": "Jaringan sungai HydroRIVERS di wilayah kajian.",
+      "unit": null,
+      "source_agency": "HydroRIVERS (data pengguna)",
+      "update_frequency": "Statis",
+      "last_updated_at": null,
+      "last_updated_note": "Sesuai data/vektor.js",
+      "licence": "Milik pengguna",
+      "is_public": true,
+      "geometry_type": "LineString",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "HydroRIVERS",
+        "kualitas": "raw",
+        "observasi": "Atribut ruas sungai",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Data tidak memuat nama sungai; label memakai nama DAS.",
+      "data_key": "sungai",
+      "service_url": null
+    },
+    {
+      "id": "label_sungai",
+      "slug": "label-nama-das",
+      "name": "Label nama DAS",
+      "description": "Label nama DAS di sepanjang jaringan sungai.",
+      "unit": null,
+      "source_agency": "Turunan HydroRIVERS dan situ SIGI",
+      "update_frequency": "Statis",
+      "last_updated_at": null,
+      "last_updated_note": "Sesuai data/vektor.js",
+      "licence": "Milik pengguna",
+      "is_public": true,
+      "geometry_type": "Point (label)",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "Turunan HydroRIVERS dan situ SIGI",
+        "kualitas": "raw",
+        "observasi": "Atribut label",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Label adalah nama DAS, bukan nama alur sungai.",
+      "data_key": "label_sungai",
+      "service_url": null
+    },
+    {
+      "id": "peta_cetak",
+      "slug": "peta-lokasi-situ-bodebek",
+      "name": "Peta Lokasi Situ Bodebek (peta cetak)",
+      "description": "Peta cetak Inventarisasi Situ Bodebek hasil georeferensi.",
+      "unit": null,
+      "source_agency": "Dokumen Inventarisasi Situ Bodebek",
+      "update_frequency": "Statis",
+      "last_updated_at": null,
+      "last_updated_note": "Sesuai dokumen sumber",
+      "licence": "Tidak dinyatakan",
+      "is_public": true,
+      "geometry_type": "Raster (gambar)",
+      "status": "sebagian",
+      "group": "Peta Dasar",
+      "exports": [],
+      "provenance": {
+        "sumber": "Dokumen Inventarisasi Situ Bodebek",
+        "kualitas": "raw",
+        "observasi": "Peta cetak",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Posisi dapat bergeser sekitar 0,1–0,5 km dari batas resmi.",
+      "data_key": null,
+      "service_url": null
+    },
+    {
+      "id": "batas_bodebek",
+      "slug": "batas-kabupaten-kota-bodebek",
+      "name": "Batas Kabupaten/Kota Bodebek (BIG)",
+      "description": "Batas resmi lima kabupaten/kota Bodebek dari BIG.",
+      "unit": null,
+      "source_agency": "Badan Informasi Geospasial (BIG)",
+      "update_frequency": "Batas 1:50.000; cache 30 hari",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan BIG",
+      "licence": "Sesuai ketentuan BIG",
+      "is_public": true,
+      "geometry_type": "Polygon",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "BIG, Administrasi_AR_KabKota_50K",
+        "kualitas": "raw",
+        "observasi": "Batas wilayah",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "Area di luar Bodebek dibuat pudar.",
+      "data_key": null,
+      "service_url": [
+        "https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/Administrasi_AR_KabKota_50K/MapServer/0"
+      ]
+    },
+    {
+      "id": "kecamatan_bodebek",
+      "slug": "batas-kecamatan-bodebek",
+      "name": "Batas & Nama Kecamatan Bodebek (BIG)",
+      "description": "Batas dan nama 92 kecamatan di Bodebek dari BIG.",
+      "unit": null,
+      "source_agency": "Badan Informasi Geospasial (BIG)",
+      "update_frequency": "Batas kecamatan; cache 30 hari",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan BIG",
+      "licence": "Sesuai ketentuan BIG",
+      "is_public": true,
+      "geometry_type": "Polygon",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "BIG, BATAS_KECAMATAN_AR",
+        "kualitas": "raw",
+        "observasi": "Batas kecamatan",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "Nama kecamatan muncul mulai zoom 11.",
+      "data_key": null,
+      "service_url": [
+        "https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_KECAMATAN_AR/MapServer/0"
+      ]
+    },
+    {
+      "id": "batas_kab",
+      "slug": "batas-kabupaten-bogor",
+      "name": "Batas Kab. Bogor (file milikmu)",
+      "description": "Batas administrasi Kabupaten Bogor dari file pengguna.",
+      "unit": null,
+      "source_agency": "Data pengguna",
+      "update_frequency": "Statis",
+      "last_updated_at": null,
+      "last_updated_note": "Sesuai data/vektor.js",
+      "licence": "Milik pengguna",
+      "is_public": true,
+      "geometry_type": "Polygon",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "data/vektor.js",
+        "kualitas": "raw",
+        "observasi": "Batas administrasi",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Dipakai juga sebagai cadangan batas BIG dan penyaring layanan.",
+      "data_key": "batas_kab",
+      "service_url": null
+    },
+    {
+      "id": "kecamatan",
+      "slug": "kecamatan-kabupaten-bogor",
+      "name": "Kecamatan Kab. Bogor (file milikmu)",
+      "description": "Batas 40 kecamatan Kabupaten Bogor dari file pengguna.",
+      "unit": null,
+      "source_agency": "Data pengguna",
+      "update_frequency": "Statis",
+      "last_updated_at": null,
+      "last_updated_note": "Sesuai data/vektor.js",
+      "licence": "Milik pengguna",
+      "is_public": true,
+      "geometry_type": "Polygon",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "data/vektor.js",
+        "kualitas": "raw",
+        "observasi": "Batas kecamatan",
+        "diambil": "Saat halaman dimuat"
+      },
+      "notes": "Nama kecamatan muncul saat peta diperbesar.",
+      "data_key": "kecamatan",
+      "service_url": null
+    },
+    {
+      "id": "ws",
+      "slug": "wilayah-sungai",
+      "name": "Wilayah Sungai (WS)",
+      "description": "Batas wilayah sungai yang menyentuh Bodebek.",
+      "unit": null,
+      "source_agency": "Kementerian PUPR (SIGI)",
+      "update_frequency": "Layanan; cache 30 hari",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan SIGI",
+      "licence": "Sesuai ketentuan PUPR",
+      "is_public": true,
+      "geometry_type": "Polygon",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "SIGI Kementerian PUPR",
+        "kualitas": "raw",
+        "observasi": "Batas WS",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "Hanya WS yang menyentuh Bodebek.",
+      "data_key": null,
+      "service_url": [
+        "https://sigi.pu.go.id/serverpu/rest/services/Hosted/ws3/FeatureServer/0"
+      ]
+    },
+    {
+      "id": "das",
+      "slug": "daerah-aliran-sungai",
+      "name": "Daerah Aliran Sungai (DAS)",
+      "description": "Batas DAS resmi KLHK yang menyentuh Bodebek.",
+      "unit": null,
+      "source_agency": "KLHK via Satu Peta Jabar / InaRISK BNPB",
+      "update_frequency": "Layanan; cache 30 hari",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan sumber",
+      "licence": "Sesuai ketentuan KLHK",
+      "is_public": true,
+      "geometry_type": "Polygon",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "Satu Peta Jabar (KLHK) / InaRISK BNPB",
+        "kualitas": "raw",
+        "observasi": "Batas DAS",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "DAS dipulihkan diberi warna jingga.",
+      "data_key": null,
+      "service_url": [
+        "https://satupeta.jabarprov.go.id/arcgis/rest/services/tematik/Sebaran_Bangunan_di_Atas_Sungai/MapServer/1"
+      ]
+    },
+    {
+      "id": "situ",
+      "slug": "situ-bodebek",
+      "name": "Situ",
+      "description": "136 titik situ di Bodebek dari inventaris PUPR.",
+      "unit": null,
+      "source_agency": "Kementerian PUPR (SIGI)",
+      "update_frequency": "Statis (unduhan)",
+      "last_updated_at": "2026-12-01",
+      "last_updated_note": "",
+      "licence": "Sesuai ketentuan PUPR",
+      "is_public": true,
+      "geometry_type": "Point",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "SIGI Kementerian PUPR",
+        "kualitas": "raw",
+        "observasi": "Titik situ",
+        "diambil": "Diunduh 1 Desember 2026"
+      },
+      "notes": "Data berupa titik, bukan batas genangan.",
+      "data_key": "situ",
+      "service_url": null
+    },
+    {
+      "id": "irigasi",
+      "slug": "daerah-irigasi",
+      "name": "Daerah Irigasi (PUPR)",
+      "description": "Sebaran daerah irigasi dari layanan ubin PUPR.",
+      "unit": null,
+      "source_agency": "Kementerian PUPR (SIGI)",
+      "update_frequency": "Layanan ubin",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti layanan SIGI",
+      "licence": "Sesuai ketentuan PUPR",
+      "is_public": true,
+      "geometry_type": "Tile",
+      "status": "tersedia",
+      "group": "Peta Dasar",
+      "exports": [],
+      "provenance": {
+        "sumber": "SIGI Kementerian PUPR",
+        "kualitas": "raw",
+        "observasi": "Kelas daerah irigasi",
+        "diambil": "Saat layer dinyalakan"
+      },
+      "notes": "Hanya gambar; tidak bisa diklik atau masuk tabel.",
+      "data_key": null,
+      "service_url": "https://sigi.pu.go.id/serverpu/rest/services/Hosted/Daerah_Irigasi_Indonesia/MapServer/tile/{z}/{y}/{x}"
+    },
+    {
+      "id": "saluran",
+      "slug": "saluran-irigasi-osm",
+      "name": "Saluran irigasi (OpenStreetMap)",
+      "description": "Saluran irigasi dan kanal dari OpenStreetMap.",
+      "unit": null,
+      "source_agency": "OpenStreetMap contributors",
+      "update_frequency": "Layanan; cache 30 hari",
+      "last_updated_at": null,
+      "last_updated_note": "Mengikuti data OSM",
+      "licence": "ODbL",
+      "is_public": true,
+      "geometry_type": "LineString",
+      "status": "sebagian",
+      "group": "Peta Dasar",
+      "exports": [
+        "csv",
+        "geojson"
+      ],
+      "provenance": {
+        "sumber": "OpenStreetMap via Overpass API",
+        "kualitas": "raw",
+        "observasi": "Tag waterway",
+        "diambil": "Saat layer dinyalakan; cache 30 hari"
+      },
+      "notes": "Kelengkapan tergantung pemetaan relawan.",
+      "data_key": null,
+      "service_url": [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+      ]
+    }
+  ],
+  "not_available": [
+    {
+      "id": "kerawanan_banjir",
+      "nama": "Peta Kerawanan Banjir",
+      "rujukan": "S-03, F-D",
+      "status": "blocked",
+      "alasan": "Metodologi dan definisi kelas belum tersedia; tidak dipublikasikan agar warna tidak menyesatkan."
+    },
+    {
+      "id": "pch_manual",
+      "nama": "Pos Curah Hujan Manual",
+      "rujukan": "S-06",
+      "status": "blocked",
+      "alasan": "Belum ada dataset pos hujan manual atau alur input."
+    },
+    {
+      "id": "iot_realtime",
+      "nama": "Ingesti Data IoT Realtime",
+      "rujukan": "S-11",
+      "status": "blocked",
+      "alasan": "Aplikasi statis belum memiliki backend atau API IoT."
+    }
+  ]
+}

@@ -7,11 +7,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const K = window.KONFIG;
   const DATA = window.DATA_ASLI || {};
   const SENDIRI = window.DATA_SENDIRI || {};
+  const STASIUN = window.DATA_STASIUN || {};
+  const KATALOG = K.katalog || {};
+  const PROFIL_STASIUN = K.profilStasiun || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
   const angka = (n, d = 1) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d });
+  const metaLayer = (d) => KATALOG[d.id] || {};
+  const KUALITAS = { raw: 'Mentah (belum diverifikasi)', verified: 'Terverifikasi', estimated: 'Estimasi model' };
+  const labelKualitas = (k) => KUALITAS[k] || (k ? String(k) : 'Tidak diketahui');
   const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -752,9 +758,49 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const tautan = (d) => (d.tautan ? `<p class="tautan"><a href="${esc(d.tautan.url)}" target="_blank" rel="noopener">${esc(d.tautan.teks)} ↗</a></p>` : '');
 
+  /* Profil stasiun (F-B): tampilkan field yang diketahui, sebutkan yang belum
+     tersedia tanpa mengarang nilai. */
+  function profilStasiun(d, p, geom) {
+    const dasar = PROFIL_STASIUN[d.id];
+    if (!dasar) return '';
+    const id = p.id_pos ?? p.id_titik ?? p.NAMOBJ ?? p.OBJECTID ?? p.objectid ?? '';
+    const k = (STASIUN[d.id] || {})[id] || {};
+    const titik = geom && geom.type === 'Point' && Array.isArray(geom.coordinates);
+    const lat = titik ? geom.coordinates[1] : null;
+    const lng = titik ? geom.coordinates[0] : null;
+    const nilai = {
+      'Kode stasiun': k.kode ?? id,
+      'Tipe': k.tipe ?? dasar.tipe,
+      'Mode data': k.mode ?? dasar.mode,
+      'Aktif': (k.aktif ?? dasar.aktif) === true ? 'Ya' : (k.aktif ?? dasar.aktif) === false ? 'Tidak' : null,
+      'Elevasi': k.elevasi_m != null ? `${angka(k.elevasi_m, 0)} m` : null,
+      'DAS': k.das ?? p.sungai ?? p.DAS ?? null,
+      'Kode kabupaten': k.kode_kabupaten ?? null,
+      'Kode kecamatan': k.kode_kecamatan ?? null,
+      'Terpasang': k.terpasang ?? null,
+      'Koordinat': lat != null && lng != null ? `${lat.toFixed(5)}, ${lng.toFixed(5)}` : null
+    };
+    const ada = Object.entries(nilai).filter(([, v]) => v !== null && v !== undefined && v !== '');
+    const kosong = Object.entries(nilai).filter(([, v]) => v === null || v === undefined || v === '').map(([kunci]) => kunci);
+    return `<details class="profil-stasiun"><summary>Profil stasiun</summary><table>${ada.map(([kunci, v]) => `<tr><td>${esc(kunci)}</td><td>${esc(v)}</td></tr>`).join('')}</table>${kosong.length ? `<p class="sumber-kecil">Belum tersedia: ${esc(kosong.join(', '))}. Tidak diisi agar tidak menimbulkan data palsu.</p>` : ''}${k.catatan || dasar.catatan ? `<p class="sumber-kecil">${esc(k.catatan || dasar.catatan)}</p>` : ''}</details>`;
+  }
+
+  /* Provenansi (F-C): sumber, kualitas, waktu observasi, dan waktu pengambilan. */
+  function provenanceLine(d, waktu) {
+    const p = metaLayer(d).provenansi;
+    if (!p) return '';
+    const bagian = [];
+    if (p.sumber) bagian.push(`Sumber: ${p.sumber}`);
+    if (p.kualitas) bagian.push(`Kualitas: ${labelKualitas(p.kualitas)}`);
+    if (waktu) bagian.push(`Observasi: ${waktu}`);
+    else if (p.observasi) bagian.push(`Observasi: ${p.observasi}`);
+    if (p.diambil) bagian.push(`Diambil: ${p.diambil}`);
+    return bagian.length ? `<p class="sumber-kecil prov">${esc(bagian.join(' · '))}</p>` : '';
+  }
+
   function popupFitur(o, f) {
     const d = o.def, p = f.properties || {};
-    return `<div class="pop"><strong>${esc(judulFitur(d, p))}</strong><p class="sub">${esc(d.nama)}</p>${tabelAtribut(d, p)}${tautan(d)}</div>`;
+    return `<div class="pop"><strong>${esc(judulFitur(d, p))}</strong><p class="sub">${esc(d.nama)}</p>${tabelAtribut(d, p)}${profilStasiun(d, p, f.geometry)}${tautan(d)}</div>`;
   }
 
   function popupUkur(o, lokDef, it) {
@@ -764,12 +810,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const ket = d.sumber === 'csv'
         ? `Belum ada data ${esc(d.besaran.toLowerCase())} untuk pos ini. Isi file <code>${esc(d.berkasIsi || 'data/tma.js')}</code>.`
         : 'Data untuk titik ini tidak tersedia dari sumbernya.';
-      return `${h}<p class="ket-kosong">${ket}</p>${tabelAtribut(lokDef, p)}${tautan(lokDef)}</div>`;
+      return `${h}<p class="ket-kosong">${ket}</p>${provenanceLine(d)}${tabelAtribut(lokDef, p)}${tautan(lokDef)}</div>`;
     }
     const t = it.kini, st = it.st;
     h += `<div class="nilai-utama"><b>${angka(t.n, desimal(d))}</b><span>${esc(d.satuan)}</span><span class="badge" style="${gayaWarna(st.warna)}">${esc(st.label)}</span></div>`;
     const awalan = d.klasifikasi === 'hujan' ? '24 jam sampai' : d.harian ? 'Tanggal' : 'Data terakhir';
     h += `<p class="tren">${esc(ringkasTren(d, it))}<br>${awalan} ${fWaktuData(d, t.w)}</p>`;
+    h += provenanceLine(d, fWaktuData(d, t.w));
     if (it.prakiraan && it.prakiraan.length) {
       h += `<p class="prakiraan">${it.prakiraan.map((x, i) => {
         const k = statusNilai(d, x.n, p);
@@ -778,7 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     h += `<p class="grafik-judul">${esc(d.grafik.judul)}</p>${grafikUkur(d, it, p)}`;
     if (it.sel) h += `<p class="sumber-kecil">Sel grid GloFAS terpilih: ${it.sel[0].toFixed(3)}, ${it.sel[1].toFixed(3)}</p>`;
-    return `${h}${tabelAtribut(lokDef, p, ['id_titik', 'kecamatan', 'MAIN_RIV', 'ruas_HYRIV_ID'])}${tautan(lokDef)}</div>`;
+    return `${h}${profilStasiun(lokDef, p, it.f.geometry)}${tabelAtribut(lokDef, p, ['id_titik', 'kecamatan', 'MAIN_RIV', 'ruas_HYRIV_ID'])}${tautan(lokDef)}</div>`;
   }
 
   /* ---------------- Membuat layer Leaflet ---------------- */
@@ -1385,9 +1432,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (lay && !o.dariSendiri) h += `<dt>Alamat layanan</dt><dd>${[].concat(lay.url).map((x) => `<a href="${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join('<br>')}</dd>`;
     if (d.jenis === 'ubin') h += `<dt>Alamat layanan</dt><dd>${esc(d.url)}</dd>`;
     h += '</dl>';
-    if (d.layanan && o.gj && !o.dariSendiri) {
-      h += `<p><button type="button" class="btn-kecil" data-unduh-gj="${esc(d.id)}">Unduh GeoJSON (${o.gj.features.length} fitur)</button></p>
-        <p class="kosong">Supaya datanya tetap ada tanpa internet: buka file unduhan ini di VS Code, salin seluruh isinya, lalu tempel ke <code>data/data-sendiri.js</code> pada kunci <code>${esc(d.id)}</code> (menggantikan <code>null</code>).</p>`;
+    const m = metaLayer(d);
+    if (m) {
+      h += `<h3>Metadata dataset</h3><dl>
+        <dt>Slug</dt><dd>${esc(m.slug || d.id)}</dd>
+        <dt>Instansi</dt><dd>${esc(m.instansi || 'Tidak tersedia')}</dd>
+        <dt>Frekuensi pembaruan</dt><dd>${esc(m.frekuensi || 'Tidak tersedia')}</dd>
+        <dt>Terakhir diperbarui</dt><dd>${esc(m.diperbarui || 'Tidak tersedia')}</dd>
+        <dt>Lisensi</dt><dd>${esc(m.lisensi || 'Tidak dinyatakan')}</dd>
+        <dt>Akses</dt><dd>${m.publik === false ? 'Tidak publik' : 'Publik'}</dd>
+        <dt>Geometri</dt><dd>${esc(m.geometri || 'Tidak tersedia')}</dd>
+        <dt>Status katalog</dt><dd>${esc(m.status || 'Tidak tersedia')}</dd>
+        <dt>Ekspor</dt><dd>${m.ekspor && m.ekspor.length ? esc(m.ekspor.join(', ').toUpperCase()) : 'Tidak tersedia'}</dd>
+      </dl>`;
+      if (m.provenansi) h += `<h3>Provenansi</h3>${provenanceLine(d)}`;
+      if (m.catatan) h += `<p class="sumber-kecil">${esc(m.catatan)}</p>`;
+    }
+    if (o.gj && !o.dariSendiri) {
+      h += `<p><button type="button" class="btn-kecil" data-unduh-gj="${esc(d.id)}">Unduh GeoJSON (${o.gj.features.length} fitur)</button></p>`;
+      if (d.layanan) h += `<p class="kosong">Supaya datanya tetap ada tanpa internet: buka file unduhan ini di VS Code, salin seluruh isinya, lalu tempel ke <code>data/data-sendiri.js</code> pada kunci <code>${esc(d.id)}</code> (menggantikan <code>null</code>).</p>`;
     }
     h += `<h3>Legenda</h3>${legendaLayer(o, false)}`;
     if (d.klasifikasi === 'tma') h += '<p style="margin-top:10px">Status dihitung dari batas siaga tiap pos: Siaga 3 bila TMA mencapai batas Siaga 3, dan seterusnya.</p>';
@@ -1585,6 +1648,29 @@ document.addEventListener('DOMContentLoaded', () => {
     fokus(T.id, T.terpilih.it, true);
   });
 
+  /* Aksi dari dialog Katalog data: buka tabel atau keterangan layer. */
+  document.addEventListener('click', (e) => {
+    const tabel = e.target.closest('[data-buka-tabel]');
+    if (tabel) {
+      const id = tabel.dataset.bukaTabel;
+      const o = LAPIS.get(id);
+      const dlg = $('#dialogKatalog');
+      if (dlg && dlg.open) dlg.close();
+      if (!o || !bisaDitabel(o.def)) return;
+      $('#pilihTabel').value = id;
+      $('#cariTabel').value = '';
+      tampilTabel(id);
+      $('#data').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const info = e.target.closest('[data-info-layer]');
+    if (info) {
+      const dlg = $('#dialogKatalog');
+      if (dlg && dlg.open) dlg.close();
+      if (LAPIS.has(info.dataset.infoLayer)) bukaInfo(info.dataset.infoLayer);
+    }
+  });
+
   /* ---------------- Tab, kartu, dan ringkasan angka ---------------- */
   $$('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
     $$('.tab-btn').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
@@ -1759,4 +1845,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!$('#status-peta').classList.contains('error')) status(null);
     tampilTabel(LAPIS.has(K.tabelAwal) ? K.tabelAwal : semuaDef.find(bisaDitabel).id);
   });
+
+  // Dipakai dialog Katalog data untuk membuka keterangan layer.
+  window.bukaInfoLayer = bukaInfo;
 });
