@@ -2,7 +2,7 @@
 
 **Reference:** `sisda_feature_map.md` (SISDA Jabar verified feature inventory and integration spec)
 **Current product:** WebGIS Hidrologi Bogor · Depok · Bekasi
-**Date:** 2026-12-03
+**Date:** 2026-12-03 (final verification: 2026-12-04)
 **Purpose:** Turn the reference requirements into an implementation checklist, set the order, and record what is applicable, already present, blocked, or not applicable.
 
 > The reference is an inventory/spec, not a conventional PRD. It contains no user roles, permissions, end-to-end workflows, or acceptance criteria. Requirements below use the reference’s own IDs (S-xx / F-x) plus the current product PRD sections (`PRD.md`).
@@ -77,7 +77,7 @@ The order follows dependency and risk: metadata first (everything else reference
 | F-E | “Katalog data” dialog (`index.html`, `js/katalog.js`); generated `catalog.json` (`scripts/buat-katalog.js`); download button; CSV/GeoJSON export links; per-dataset licence and `last_updated_at`. |
 | S-14 | Ecosystem links (Open Data Jabar, Satu Data Jabar, Satu Peta Jabar, Dashboard Jabar) and catalog reference in the source dialog. |
 
-**Verification:** `node --check` passes for `js/config.js`, `js/app.js`, `js/katalog.js`, and `data/stasiun.js`; `catalog.json` contains 23 datasets and 3 “not available” entries; browser smoke test confirms the catalog dialog, metadata block, provenance line, and station profile render without console errors (only the pre-existing missing `img/logo.png`).
+**Verification:** `node --check` passes for all 12 JS files; `catalog.json` contains 23 datasets and 3 “not available” entries and regenerates without drift; desktop and mobile browser smoke tests confirm the catalog dialog, metadata block, provenance line, station profile, tables, search, login, and error states render without unexpected console errors. See §7 for the full final-verification log.
 
 ## 5. What remains blocked or out of scope
 
@@ -100,3 +100,28 @@ The order follows dependency and risk: metadata first (everything else reference
 - “Verified” in the reference means “supported by an indexed page or official statement,” not “UI inspected.” The statuses above are based on this repository’s code.
 - `catalog.json` is a static generated index. Regenerate it when layers or metadata change.
 - No hazard classes, manual station values, or IoT readings will be invented to fill gaps.
+
+---
+
+## 7. Final verification (2026-12-04)
+
+**Environment:** static server (`python -m http.server 8765`), Chromium via the OpenCode browser; viewports 1440×900 (desktop), 390×844 and 320×568 (mobile iframe harness).
+
+### Checks run
+
+- `node --check` on all 12 JS files: pass.
+- `node scripts/buat-katalog.js`: 23 datasets, 3 not available; no diff in `catalog.json`.
+- Desktop: map and 23 layer toggles; 6 default layers; 136 situ rows and 541 river rows; catalog open/filter/empty/actions/download; metadata and provenance dialogs; table select/sort/filter/CSV; search submit and empty state; measurement/station popups; login empty/wrong/lockout/logout.
+- Mobile: no horizontal overflow at 390 and 320 px; panel opens and closes through the map control, the new **Tutup panel** button, and Esc; the sticky close button stays reachable while the panel scrolls; dialogs fit the viewport and scroll; catalog table scrolls inside its wrapper.
+- Error/offline simulation (weather and flood APIs pointed at a closed port): the status banner lists both failures, the rain and debit tabs show per-layer error cards with retry, `waktuData` shows an error with retry, hero values fall back to “–”, and the console only logs the intentional connection failures.
+- Lighthouse (desktop): Best Practices 100, SEO 100, Accessibility 97. The remaining item is `target-size` on dense map markers (24 px hit boxes overlap at the initial zoom); labels, contrast, link names, and button names pass.
+
+### Fixes in this pass
+
+- Mobile panel drawer could not be closed because the map toggle sat underneath the 340 px panel; added a sticky **Tutup panel** button, Esc handling, and `aria-expanded` state.
+- Removed the unconditional `img/logo.png` request (it only produced a 404); the inline water-drop icon is now the default and the official-logo snippet is documented as opt-in.
+- Raised marker hit area to at least 24×24 px while keeping the drawn dot size.
+- Darkened primary buttons and selected basemap pills to meet 4.5:1 contrast; added a meta description.
+- Table layer `<select>` can shrink on narrow screens; API failures now render an error card in the rain/debit tabs instead of leaving “Memuat…”.
+
+**Known limitation:** `target-size` remains flagged for situ markers at the initial Bodebek zoom because 136 points are closer than 24 px; zooming in separates them. Marker clustering is out of scope for this static pass.

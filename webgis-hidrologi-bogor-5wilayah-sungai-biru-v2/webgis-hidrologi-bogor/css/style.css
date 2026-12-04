@@ -224,6 +224,7 @@ section[id] { scroll-margin-top: 84px; }
 
 /* Penanda pos (ikon & pil nilai) */
 .mk-pos, .mk-pil { background: none; border: 0; }
+.mk-pos { display: flex; align-items: center; justify-content: center; }
 .pil {
   position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 7px));
   display: flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px;
@@ -273,7 +274,7 @@ section[id] { scroll-margin-top: 84px; }
 
 .tabel-alat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
 .tabel-alat select, .tabel-alat input { height: 40px; border: 2px solid var(--garis); border-radius: 999px; padding: 0 16px; background: #fff; font-size: 14px; color: var(--teks); }
-.tabel-alat select { font-weight: 600; color: var(--laut); }
+.tabel-alat select { font-weight: 600; color: var(--laut); max-width: 100%; min-width: 0; }
 .tabel-alat input { width: 220px; }
 .tabel-info { margin-right: auto; color: var(--abu); font-size: 13px; }
 .tabel-bungkus { overflow-x: auto; border-radius: 16px; box-shadow: var(--bayang); background: #fff; }

@@ -1095,7 +1095,7 @@ These are observations, not change requests.
 7. **External dependency risk.** BIG, PUPR SIGI, Dinas SDA Jabar, NASA, Overpass, Esri, and Open-Meteo can be slow or unavailable; behavior then depends on cache or fallback.
 8. **PDF export risk.** Cross-origin map tiles may taint the canvas or fail to capture depending on browser and server CORS headers.
 9. **Role model unused.** `petugas` is commented out, and no feature checks the `admin` role.
-10. **Minor asset issues.** `index.html` references `img/logo.png`, but no `img/` directory exists; `login.css` requests the Poppins font while the page loads IBM Plex Sans.
+10. **Minor asset issues (resolved in final verification).** The default HTML no longer requests the absent `img/logo.png`; the official-logo snippet is commented out and documented as opt-in. `login.css` still names the Poppins font while the page loads IBM Plex Sans; the card otherwise inherits the theme through `tampilan.css`.
 11. **No deep linking.** Layer, date, selected feature, and map position are not encoded in the URL.
 12. **Stale-data visibility.** Cached values can be up to 30 days old for service layers; the UI notes the source and date but does not block use of stale data.
 
@@ -1233,4 +1233,38 @@ The application now includes four static-compatible additions derived from the r
 3. Open any layer `ⓘ`: **Metadata dataset** and **Provenansi** blocks are present.
 4. Open a `pda` station popup: **Profil stasiun** shows `PDA-KTL`, type, mode, active status, basin, regency code, and coordinates; missing fields are labelled.
 5. Open a rainfall or TMA measurement popup: source, quality, observation time, and ingestion note are visible.
-6. `node --check` passes for `js/config.js`, `js/app.js`, `js/katalog.js`, and `data/stasiun.js`.
+6. `node --check` passes for all JS files, and `node scripts/buat-katalog.js` regenerates `catalog.json` without drift.
+
+---
+
+## 14. Final verification addendum (2026-12-04)
+
+**Full log:** `GAP_ANALYSIS.md` §7.
+
+### 14.1 Results
+
+| Area | Result |
+|---|---|
+| Static checks | `node --check` passes for all 12 JS files; `catalog.json` = 23 datasets, 3 not available, no drift |
+| Desktop workflows | Map, 23 layers, tables, catalog, metadata/provenance, station profiles, search, login/logout pass |
+| Mobile (390×844, 320×568) | No horizontal overflow; panel drawer opens/closes; dialogs fit and scroll; catalog/table stay usable |
+| Loading/empty/error | Empty catalog/table/search states render; simulated API failure shows status banner, per-tab error cards, and retry |
+| Lighthouse (desktop) | Accessibility 97, Best Practices 100, SEO 100 |
+| Console/network | No unexpected errors or failed requests on a normal load |
+
+### 14.2 Issues found and fixed
+
+1. **Mobile panel was a trap.** The 340 px drawer covered the map’s panel toggle and had no close control. Added a sticky **Tutup panel** button, Esc handling, and `aria-expanded`/label updates on the map toggle.
+2. **Missing `img/logo.png` produced a 404 on every load.** The inline water-drop icon is now the default; the official-logo `<img>` remains as an opt-in snippet.
+3. **Primary buttons and selected basemap pills had 4.15:1 contrast.** Darkened to `--teal-tua` (≥4.5:1).
+4. **Map markers had 14 px hit areas.** Raised the container to at least 24×24 px while preserving the drawn dot size and popup anchor.
+5. **SEO lacked a description.** Added an accurate Indonesian meta description.
+6. **Narrow tables could overflow.** The layer `<select>` may now shrink; API failures render an error card in the rain/debit tabs instead of a permanent “Memuat…”.
+
+### 14.3 Accepted limitation
+
+Lighthouse still flags `target-size` on the 136 situ markers at the initial Bodebek zoom: their 24×24 px targets are closer than the audit’s spacing threshold. Zooming separates them. Clustering would change the map design and is out of scope for this static pass.
+
+### 14.4 Still blocked
+
+S-03/F-D flood hazard, S-06 manual rainfall stations, S-09 general weather satellite, S-11 realtime IoT ingestion, S-15/F-F access-restriction page, and S-16 ecosystem dataset counts remain blocked/not applicable for the reasons in §13.6 and `GAP_ANALYSIS.md` §5.

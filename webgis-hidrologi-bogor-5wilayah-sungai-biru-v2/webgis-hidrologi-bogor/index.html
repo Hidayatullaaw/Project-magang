@@ -15,6 +15,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WebGIS hidrologi interaktif untuk Kabupaten Bogor, Kota Bogor, Kota Depok, Kota Bekasi, dan Kabupaten Bekasi: curah hujan per kecamatan, debit sungai GloFAS, tinggi muka air, batas wilayah, DAS, situ, dan katalog data.">
   <title>WebGIS Hidrologi Bogor · Depok · Bekasi</title>
 
   <!-- Font -->
@@ -54,9 +55,9 @@
   <!-- ================= HEADER ================= -->
   <header class="header">
     <a href="#peta" class="logo">
-      <!-- Taruh logo resmi di img/logo.png; bila tidak ada, ikon tetes air dipakai -->
-      <img class="logo-gambar" src="img/logo.png" alt="" hidden onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.remove()">
       <svg class="i logo-ikon" aria-hidden="true"><use href="#i-tetes"/></svg>
+      <!-- Logo resmi: simpan berkas di img/logo.png lalu hapus tanda komentar pada baris berikut.
+      <img class="logo-gambar" src="img/logo.png" alt="" onload="this.previousElementSibling.hidden=true"> -->
       <span class="logo-teks">
         <b id="judulApp">UPTD Sumber Daya Air</b>
         <small id="subjudulApp">Bogor · Depok · Bekasi</small>
@@ -77,6 +78,9 @@
       <div class="gis-layout" id="gisLayout">
         <!-- ---------- PANEL KIRI ---------- -->
         <aside class="panel" id="panel" aria-label="Panel layer">
+          <button type="button" class="panel-tutup-tombol" id="btnTutupPanel">
+            <span>Tutup panel</span><span aria-hidden="true">&times;</span>
+          </button>
 
           <details class="blok b-cari" open>
             <summary><svg class="i"><use href="#i-cari"/></svg><span>Cari lokasi</span></summary>

@@ -163,3 +163,18 @@ Data disimpan di peramban 30 hari, ditampilkan dengan penyederhanaan ±11 m (kab
 - Supaya tidak bergantung pada internet: buka ⓘ layer tersebut → **Unduh GeoJSON** → tempel ke `data/data-sendiri.js` pada kunci `batas_bodebek` / `kecamatan_bodebek`.
 - Bila server BIG tidak terjangkau dan belum ada salinan di peramban, layer memakai file batas Kab. Bogor milikmu sebagai cadangan (ditulis di ⓘ).
 - Layer file lama (*Batas Kab. Bogor* dan *Kecamatan Kab. Bogor*, file milikmu) masih ada di panel tetapi dimatikan; keduanya tetap dipakai di balik layar.
+
+## 10. Verifikasi akhir (4 Desember 2026)
+
+Pemeriksaan terakhir dijalankan pada server statis lokal dan browser Chromium:
+
+- `node --check` untuk semua berkas JS: lulus.
+- `node scripts/buat-katalog.js`: 23 dataset, 3 belum tersedia; `catalog.json` tidak berubah.
+- Desktop 1440×900: peta, 23 layer, tabel (541 ruas sungai, 136 situ), katalog, metadata/provenansi, profil stasiun, pencarian, dan login/logout.
+- Mobile 390×844 dan 320×568: tidak ada gulir horizontal; panel dapat ditutup lewat tombol **Tutup panel**, tombol panel di peta, atau Esc; dialog muat dan bisa digulir.
+- Keadaan kosong/galat: katalog, tabel, dan pencarian tanpa hasil menampilkan pesan; simulasi API mati menampilkan banner galat, kartu galat per tab, dan tombol coba lagi.
+- Lighthouse desktop: Aksesibilitas 97, Praktik Terbaik 100, SEO 100. Satu catatan tersisa: target sentuh penanda situ yang berdekatan pada zoom awal; perbesar peta untuk memisahkannya.
+
+Logo resmi bersifat opsional. Letakkan berkas di `img/logo.png`, lalu hapus tanda komentar pada potongan `<img class="logo-gambar">` di `index.html`. Tanpa berkas itu, ikon tetes air bawaan yang dipakai dan tidak ada permintaan gambar yang gagal.
+
+Catatan rinci ada di `GAP_ANALYSIS.md` §7 dan `PRD.md` §14.

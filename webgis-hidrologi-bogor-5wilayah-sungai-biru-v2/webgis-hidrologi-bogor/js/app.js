@@ -504,6 +504,22 @@ document.addEventListener('DOMContentLoaded', () => {
     penuh: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     panel: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
   };
+  const panelTertutup = () => $('#gisLayout').classList.contains('panel-tutup');
+  function perbaruiLabelPanel() {
+    const t = $('[data-alat="panel"]');
+    if (!t) return;
+    const label = panelTertutup() ? 'Tampilkan panel' : 'Sembunyikan panel';
+    t.setAttribute('aria-expanded', String(!panelTertutup()));
+    t.setAttribute('aria-label', label);
+    t.title = label;
+  }
+  function aturPanel(tutup) {
+    const g = $('#gisLayout');
+    const tertutup = typeof tutup === 'boolean' ? tutup : !panelTertutup();
+    g.classList.toggle('panel-tutup', tertutup);
+    perbaruiLabelPanel();
+    peta.invalidateSize();
+  }
   const KontrolAlat = L.Control.extend({
     options: { position: 'topright' },
     onAdd() {
@@ -518,15 +534,13 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         if (a.dataset.alat === 'rumah') keAwal();
         if (a.dataset.alat === 'penuh') layarPenuh();
-        if (a.dataset.alat === 'panel') {
-          $('#gisLayout').classList.toggle('panel-tutup');
-          peta.invalidateSize();
-        }
+        if (a.dataset.alat === 'panel') aturPanel();
       });
       return div;
     }
   });
   new KontrolAlat().addTo(peta);
+  perbaruiLabelPanel();
   L.control.scale({ position: 'bottomright', imperial: false }).addTo(peta);
 
   // KONFIG.peta.tampilanAwal [[selatan, barat], [utara, timur]] bila diisi; bila tidak, mengikuti layer paskanKe
@@ -861,7 +875,14 @@ document.addEventListener('DOMContentLoaded', () => {
         icon: L.divIcon({ className: 'label-sungai', html: `<span style="transform:translate(-50%,-50%) rotate(${-(Number(f.properties?.sudut) || 0)}deg)">${esc(f.properties?.[d.kolomNama] ?? '')}</span>`, iconSize: [0, 0] }),
         interactive: false, keyboard: false
       }) : L.marker(ll, {
-        icon: L.divIcon({ className: 'mk-pos', html: svgIkon(s.ikon, s.warna, s.ukuran || 28), iconSize: [s.ukuran || 28, s.ukuran || 28], iconAnchor: [(s.ukuran || 28) / 2, (s.ukuran || 28) / 2], popupAnchor: [0, -(s.ukuran || 28) / 2 + 2] }),
+        // Area sentuh minimal 24 px (pedoman target size) walau titiknya digambar lebih kecil.
+        icon: L.divIcon({
+          className: 'mk-pos',
+          html: svgIkon(s.ikon, s.warna, s.ukuran || 28),
+          iconSize: [Math.max(24, s.ukuran || 28), Math.max(24, s.ukuran || 28)],
+          iconAnchor: [Math.max(24, s.ukuran || 28) / 2, Math.max(24, s.ukuran || 28) / 2],
+          popupAnchor: [0, -Math.max(24, s.ukuran || 28) / 2 + 2]
+        }),
         title: String(judulFitur(d, f.properties || {})), riseOnHover: true
       }),
       onEachFeature: (f, l) => {
@@ -1122,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch((e) => {
           o.janji = null;
           tandai(o, 'galat', e.message);
-          if (!o.def.belumAda) laporGalat(o, e.message);
+          if (!o.def.belumAda) { laporGalat(o, e.message); tampilGalatTab(o); }
           throw e;
         });
     }
@@ -1173,6 +1194,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function tandai(o, st, pesan) {
     o.status = st;
+    o.pesan = pesan || '';
     if (!o.el) return;
     o.el.classList.toggle('memuat', st === 'memuat');
     const kecil = $('.nama small', o.el);
@@ -1678,6 +1700,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
 
   const lapisUkur = (k) => semuaDef.map((d) => LAPIS.get(d.id)).find((o) => o.def.jenis === 'pengukuran' && o.def.klasifikasi === k && o.fitur);
+  const kartuGalat = (nama, pesan) => `<div class="peringatan"><b>Data ${esc(nama)} belum bisa dimuat.</b> ${esc(pesan || 'Layanan sumber tidak menjawab.')} Periksa koneksi internet, lalu <button type="button" class="tautan-tombol" data-muat-ulang>Coba lagi</button>.</div>`;
+  function tampilGalatTab(o) {
+    const k = o.def.klasifikasi;
+    if (!k) return;
+    const tab = $(`#tab-${k}`);
+    if (!tab || !/Memuat/.test(tab.textContent)) return;
+    tab.innerHTML = kartuGalat(o.def.besaran || o.def.nama, o.pesan);
+  }
   const tombolFokus = (o, it) => `<button type="button" class="btn-kecil" data-fokus="${o.def.id}" data-n="${o.fitur.indexOf(it)}">Lihat di peta</button>`;
   const JML_AWAL = 12;
   let semuaHujan = false;
@@ -1759,11 +1789,23 @@ document.addEventListener('DOMContentLoaded', () => {
       if (o) $('#tab-hujan').innerHTML = kartuHujan(o);
       return;
     }
+    if (e.target.closest('#btnTutupPanel')) {
+      aturPanel(true);
+      return;
+    }
     const t = e.target.closest('[data-fokus]');
     if (!t) return;
     const o = LAPIS.get(t.dataset.fokus);
     const it = o.fitur && o.fitur[Number(t.dataset.n)];
     if (it) fokus(o.def.id, it, true);
+  });
+
+  // Di layar kecil panel menutupi peta, jadi Esc juga menutupnya (kecuali ada dialog terbuka).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panelTertutup()) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (!window.matchMedia('(max-width: 980px)').matches) return;
+    aturPanel(true);
   });
 
   function perbaruiRingkasan() {
@@ -1819,7 +1861,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Hapus salinan API tersimpan lalu muat ulang halaman
   document.addEventListener('click', (e) => {
-    if (e.target.id !== 'tblMuatUlang') return;
+    if (!e.target.closest('#tblMuatUlang, [data-muat-ulang]')) return;
     try { Object.keys(localStorage).filter((k) => k.startsWith(KUNCI_API)).forEach((k) => localStorage.removeItem(k)); } catch (er) { /* abaikan */ }
     location.reload();
   });
