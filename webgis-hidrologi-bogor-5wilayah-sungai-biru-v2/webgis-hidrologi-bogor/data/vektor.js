@@ -601,7 +601,8 @@ window.DATA_ASLI = {
     {"type":"Feature","properties":{"id_pos":"PDA-KTL","nama_pos":"Bendung Katulampa","sungai":"Ciliwung","wilayah":"Kel. Katulampa, Kec. Bogor Timur, Kota Bogor","siaga3_cm":80,"siaga2_cm":150,"siaga1_cm":200,"ketelitian":"perkiraan (±500 m), periksa di peta satelit","sumber_batas":"BPBD DKI Jakarta (dikutip media)","ruas_HYRIV_ID":50374202,"das_hulu_km2":156.5},"geometry":{"type":"Point","coordinates":[106.837,-6.633]}},
     {"type":"Feature","properties":{"id_pos":"PDA-DPK","nama_pos":"Pos Pantau Depok (Jembatan Panus)","sungai":"Ciliwung","wilayah":"Kec. Pancoran Mas, Kota Depok","siaga3_cm":200,"siaga2_cm":270,"siaga1_cm":350,"ketelitian":"koordinat Jembatan Panus (Wikipedia)","sumber_batas":"BPBD DKI Jakarta (dikutip media)","ruas_HYRIV_ID":null,"das_hulu_km2":null},"geometry":{"type":"Point","coordinates":[106.83139,-6.40039]}}
   ] },
-  // Titik pantau hujan: satu titik di tengah tiap kecamatan: 40 fitur
+  // Titik pantau hujan: satu titik di tengah tiap kecamatan: 40 fitur.
+  // Sumber ekspor: aplikasi memuat data/lapisan/titik-hujan.geojson (node scripts/ekspor-lapisan.js).
   titik_hujan: { "type": "FeatureCollection", "features": [
     {"type":"Feature","properties":{"id_titik":"KEC-RANCABUNGUR","kecamatan":"Rancabungur"},"geometry":{"type":"Point","coordinates":[106.7158,-6.5292]}},
     {"type":"Feature","properties":{"id_titik":"KEC-CIOMAS","kecamatan":"Ciomas"},"geometry":{"type":"Point","coordinates":[106.7563,-6.6047]}},

@@ -125,3 +125,18 @@ The order follows dependency and risk: metadata first (everything else reference
 - Table layer `<select>` can shrink on narrow screens; API failures now render an error card in the rain/debit tabs instead of leaving “Memuat…”.
 
 **Known limitation:** `target-size` remains flagged for situ markers at the initial Bodebek zoom because 136 points are closer than 24 px; zooming in separates them. Marker clustering is out of scope for this static pass.
+
+---
+
+## 8. Phase 1-2 integration record (2026-12-04)
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| Phase 1: one layer served end to end | `titik_hujan` loads `data/lapisan/titik-hujan.geojson` (40 points, EPSG:4326) through `url` in `KONFIG.grup`; the file is generated from `data/vektor.js` by `node scripts/ekspor-lapisan.js`. | GeoJSON request 200; 40 markers; `node --check`; export reproduces the file. |
+| Phase 1: static vs database | Static file rendered by Leaflet; no backend, route, or PostGIS exists in the project, so none was added. | Search for server/DB frameworks: none. |
+| Phase 2: station ID link | `id_titik` is the join key to `ch_kec`, the existing Open-Meteo observation layer. | Popup shows the `KEC-...` ID and the matching reading. |
+| Phase 2: latest reading | Popup value block shows 24-hour accumulation, unit (`mm`), observation time (WIB), intensity class, source, and quality. | Desktop and mobile checks. |
+| Phase 2: missing/error | "Belum tersedia" when the source omits the point; error message plus **Coba lagi** when the request fails. | Stubbed success-without-value and failed-source responses. |
+| Phase 2: attributes/access | The GeoJSON carries only `id_titik` and `kecamatan`; data remains public, matching the existing presentation-only login. | File inspection and popup review. |
+
+**Still blocked:** real manual rain-gauge readings (S-06), flood hazard (S-03/F-D), satellite weather (S-09), IoT ingestion (S-11), access-restriction page (S-15/F-F), and ecosystem counts (S-16). No values were invented.

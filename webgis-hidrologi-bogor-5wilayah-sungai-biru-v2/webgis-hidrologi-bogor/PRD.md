@@ -1268,3 +1268,35 @@ Lighthouse still flags `target-size` on the 136 situ markers at the initial Bode
 ### 14.4 Still blocked
 
 S-03/F-D flood hazard, S-06 manual rainfall stations, S-09 general weather satellite, S-11 realtime IoT ingestion, S-15/F-F access-restriction page, and S-16 ecosystem dataset counts remain blocked/not applicable for the reasons in §13.6 and `GAP_ANALYSIS.md` §5.
+
+---
+
+## 15. Phase 1-2 addendum - one served layer and station readings (2026-12-04)
+
+**Scope:** Phase 1 (connect one real layer end to end) and Phase 2 (connect a rainfall station marker to its latest observation) from the SISDA integration brief.
+
+### 15.1 Chosen layer
+
+The **Titik pantau hujan** layer (40 model grid points, one per subdistrict) was chosen because it already carries a stable station ID (`id_titik`) and has an existing observation path (`ch_kec` -> Open-Meteo). It is not a manual rain gauge; the UI and metadata say so.
+
+### 15.2 Phase 1 - served GeoJSON
+
+- `data/lapisan/titik-hujan.geojson` is a standalone EPSG:4326 FeatureCollection with only `id_titik` and `kecamatan`.
+- It is generated from `data/vektor.js` by `node scripts/ekspor-lapisan.js`, which rejects non-Point geometry, missing IDs, and non-degree coordinates.
+- `KONFIG.grup` for `titik_hujan` uses `url`, so Leaflet fetches the file at runtime; `muatGeoJSON` and `cekKoordinat` handle validation. No backend or PostGIS was added because none exists in this project.
+
+### 15.3 Phase 2 - station to latest reading
+
+- Marker popup shows the station name (subdistrict), `id_titik`, and a **latest value** block.
+- The value comes from the existing `ch_kec` layer (Open-Meteo 24-hour accumulation) joined by `id_titik`; it shows value, unit (`mm`), observation time (WIB), intensity class, source, and quality.
+- If the source returns no value for that point, the popup says **Belum tersedia**; if the request fails, it shows the error and a **Coba lagi** button.
+- Only public attributes are exposed; login remains presentation-only, matching the existing access model.
+- The official Dinas SDA Jabar rainfall stations (`pch_dsda`) still expose locations only; no daily readings are published by their ArcGIS service, so none are fabricated.
+
+### 15.4 Verification
+
+- `node --check` passes; `node scripts/ekspor-lapisan.js` reproduces the 40-point file; `catalog.json` still has 23 datasets and 3 unavailable.
+- Desktop: GeoJSON request 200, 40 markers, popup shows the value in mm with a WIB timestamp, intensity class, and provenance.
+- `file://` mode still renders the layer from the embedded copy through `cadanganLokal`; HTTP mode uses the served GeoJSON.
+- Mobile 390x844: no horizontal overflow, popup stays inside the viewport.
+- Missing-value and failed-source branches tested with stubbed responses; both render explicit messages, with no console errors beyond the intentional failure.

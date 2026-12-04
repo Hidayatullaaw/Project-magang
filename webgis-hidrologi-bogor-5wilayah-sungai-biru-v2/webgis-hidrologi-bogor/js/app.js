@@ -85,7 +85,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const gj = DATA[d.data];
       return gj ? Promise.resolve(gj) : Promise.reject(new Error(`data "${d.data}" tidak ada di data/vektor.js`));
     }
-    return ambilUrl(d.url, 'json');
+    return ambilUrl(d.url, 'json').catch((e) => {
+      // Saat halaman dibuka lewat file://, fetch berkas relatif diblokir.
+      // Layer yang punya cadanganLokal tetap tampil dari salinan di data/vektor.js.
+      if (MODE_FILE && d.cadanganLokal && DATA[d.cadanganLokal]) return DATA[d.cadanganLokal];
+      throw e;
+    });
   }
 
   function cekKoordinat(gj, nama) {
@@ -812,9 +817,60 @@ document.addEventListener('DOMContentLoaded', () => {
     return bagian.length ? `<p class="sumber-kecil prov">${esc(bagian.join(' · '))}</p>` : '';
   }
 
+  /* ---------------- Nilai stasiun (Phase 2) ----------------
+     Layer titik dengan `nilaiStasiun` memakai ID yang sama dengan layer
+     pengukuran (titik_hujan -> ch_kec). Klik penanda memuat nilai terbaru
+     lewat jalur sumber yang sudah ada; bila sumber tidak menjawab, popup
+     menyebutkannya dan tidak mengarang angka. */
+  function defUkurLokasi(idLokasi) {
+    return K.grup.flatMap((g) => g.layer || [])
+      .find((x) => x.jenis === 'pengukuran' && x.lokasi === idLokasi && x.klasifikasi === 'hujan') || null;
+  }
+
+  async function nilaiStasiunTerkini(d, f) {
+    const ukur = defUkurLokasi(d.id);
+    if (!ukur) return { ukur: null, it: null };
+    const o = LAPIS.get(ukur.id);
+    if (!o) return { ukur, it: null };
+    await siapkan(o);
+    const kolom = d.kolomId || 'id_titik';
+    const id = String(f.properties?.[kolom] ?? '');
+    const it = (o.fitur || []).find((x) => String(x.f.properties?.[kolom] ?? '') === id) || null;
+    return { ukur, it };
+  }
+
+  function wadahNilaiStasiun(d) {
+    return d.nilaiStasiun ? '<div class="nilai-stasiun"><p class="sumber-kecil">Memuat nilai hujan terbaru…</p></div>' : '';
+  }
+
+  async function isiNilaiStasiun(el, d, f) {
+    const wadah = el && el.querySelector('.nilai-stasiun');
+    if (!wadah) return;
+    wadah.innerHTML = '<p class="sumber-kecil">Memuat nilai hujan terbaru…</p>';
+    try {
+      const { ukur, it } = await nilaiStasiunTerkini(d, f);
+      if (!ukur) {
+        wadah.innerHTML = '<p class="ket-kosong">Layer nilai hujan belum dikonfigurasi.</p>';
+        return;
+      }
+      if (!it || !it.kini) {
+        wadah.innerHTML = `<p class="ket-kosong">Belum tersedia: sumber tidak mengembalikan nilai hujan untuk titik ini.</p>${provenanceLine(ukur)}`;
+        return;
+      }
+      const jam = fWaktuData(ukur, it.kini.w);
+      wadah.innerHTML = `<div class="nilai-utama"><b>${angka(it.kini.n, desimal(ukur))}</b><span>${esc(ukur.satuan)}</span>${it.st ? `<span class="badge" style="${gayaWarna(it.st.warna)}">${esc(it.st.label)}</span>` : ''}</div>
+        <p class="tren">24 jam sampai ${jam}</p>
+        ${provenanceLine(ukur, jam)}`;
+    } catch (e) {
+      wadah.innerHTML = `<p class="ket-kosong">Nilai hujan belum bisa dimuat: ${esc(e.message)}</p><button type="button" class="btn-kecil btn-abu" data-ulang-nilai>Coba lagi</button>`;
+      const ulang = wadah.querySelector('[data-ulang-nilai]');
+      if (ulang) ulang.addEventListener('click', () => isiNilaiStasiun(el, d, f), { once: true });
+    }
+  }
+
   function popupFitur(o, f) {
     const d = o.def, p = f.properties || {};
-    return `<div class="pop"><strong>${esc(judulFitur(d, p))}</strong><p class="sub">${esc(d.nama)}</p>${tabelAtribut(d, p)}${profilStasiun(d, p, f.geometry)}${tautan(d)}</div>`;
+    return `<div class="pop"><strong>${esc(judulFitur(d, p))}</strong><p class="sub">${esc(d.nama)}</p>${tabelAtribut(d, p)}${wadahNilaiStasiun(d)}${profilStasiun(d, p, f.geometry)}${tautan(d)}</div>`;
   }
 
   function popupUkur(o, lokDef, it) {
@@ -888,6 +944,12 @@ document.addEventListener('DOMContentLoaded', () => {
       onEachFeature: (f, l) => {
         o.fitur.push({ f, l });
         l.bindPopup(() => popupFitur(o, f), { maxWidth: 320, minWidth: 230 });
+        if (d.nilaiStasiun) {
+          l.on('popupopen', (e) => {
+            const el = e.popup.getElement();
+            if (el) isiNilaiStasiun(el, d, f);
+          });
+        }
         if (d.jenis === 'titik') return;
         const nama = d.kolomNama ? f.properties?.[d.kolomNama] : null;
         if (d.label && nama) {

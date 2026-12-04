@@ -164,14 +164,33 @@ Data disimpan di peramban 30 hari, ditampilkan dengan penyederhanaan ±11 m (kab
 - Bila server BIG tidak terjangkau dan belum ada salinan di peramban, layer memakai file batas Kab. Bogor milikmu sebagai cadangan (ditulis di ⓘ).
 - Layer file lama (*Batas Kab. Bogor* dan *Kecamatan Kab. Bogor*, file milikmu) masih ada di panel tetapi dimatikan; keduanya tetap dipakai di balik layar.
 
-## 10. Verifikasi akhir (4 Desember 2026)
+## 10. Layer GeoJSON mandiri dan nilai stasiun (Phase 1–2)
+
+Layer **Titik pantau hujan** dimuat dari berkas GeoJSON mandiri, bukan lagi dari `data/vektor.js`:
+
+- Sumber: `data/lapisan/titik-hujan.geojson` — 40 titik, EPSG:4326, hanya berisi `id_titik` dan `kecamatan`.
+- Dibuat ulang dengan `node scripts/ekspor-lapisan.js` (membaca `data/vektor.js`).
+- `js/config.js` memakai `url: 'data/lapisan/titik-hujan.geojson'`, jadi layer ini dimuat lewat HTTP/Live Server. Bila halaman dibuka dengan klik dua kali (`file://`), aplikasi memakai salinan di `data/vektor.js` lewat `cadanganLokal` supaya tetap tampil.
+
+Klik penanda titik hujan menampilkan:
+
+- nama kecamatan dan **ID titik** (mis. `KEC-RANCABUNGUR`);
+- nilai hujan 24 jam terakhir dari Open-Meteo, satuan **mm**, waktu observasi WIB, kelas intensitas, serta sumber/kualitas;
+- **Belum tersedia** bila sumber tidak mengembalikan nilai untuk titik itu;
+- pesan galat dan tombol **Coba lagi** bila sumber tidak bisa dihubungi.
+
+Nilai diambil lewat jalur yang sama dengan layer **Curah hujan 24 jam per kecamatan** (`ch_kec`), memakai `id_titik` sebagai penghubung. Ini tetap **estimasi model**, bukan pembacaan pos hujan. Pos curah hujan resmi Dinas SDA Jabar (`pch_dsda`) hanya menyediakan lokasi/atribut, jadi nilai hariannya tidak ditampilkan.
+
+## 11. Verifikasi akhir (4 Desember 2026)
 
 Pemeriksaan terakhir dijalankan pada server statis lokal dan browser Chromium:
 
 - `node --check` untuk semua berkas JS: lulus.
+- `node scripts/ekspor-lapisan.js`: 40 titik, `data/lapisan/titik-hujan.geojson` tidak berubah.
 - `node scripts/buat-katalog.js`: 23 dataset, 3 belum tersedia; `catalog.json` tidak berubah.
 - Desktop 1440×900: peta, 23 layer, tabel (541 ruas sungai, 136 situ), katalog, metadata/provenansi, profil stasiun, pencarian, dan login/logout.
-- Mobile 390×844 dan 320×568: tidak ada gulir horizontal; panel dapat ditutup lewat tombol **Tutup panel**, tombol panel di peta, atau Esc; dialog muat dan bisa digulir.
+- Layer titik hujan: berkas GeoJSON dimuat dengan status 200, 40 penanda tampil, popup menampilkan ID titik, nilai 24 jam (mm), waktu WIB, dan sumber/kualitas. Keadaan tanpa nilai dan sumber yang tidak bisa dihubungi diuji dengan respons tiruan; keduanya menampilkan pesan eksplisit, yang kedua dengan tombol **Coba lagi**.
+- Mobile 390×844 dan 320×568: tidak ada gulir horizontal; panel dapat ditutup lewat tombol **Tutup panel**, tombol panel di peta, atau Esc; dialog muat dan bisa digulir; popup titik hujan tetap di dalam layar.
 - Keadaan kosong/galat: katalog, tabel, dan pencarian tanpa hasil menampilkan pesan; simulasi API mati menampilkan banner galat, kartu galat per tab, dan tombol coba lagi.
 - Lighthouse desktop: Aksesibilitas 97, Praktik Terbaik 100, SEO 100. Satu catatan tersisa: target sentuh penanda situ yang berdekatan pada zoom awal; perbesar peta untuk memisahkannya.
 

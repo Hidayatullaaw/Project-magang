@@ -106,7 +106,7 @@
       "source_agency": "Turunan batas kecamatan BIG; nilai dari Open-Meteo",
       "update_frequency": "Statis (geometri); nilai mengikuti Open-Meteo",
       "last_updated_at": null,
-      "last_updated_note": "Geometri: data/vektor.js; nilai: saat halaman dibuka",
+      "last_updated_note": "Geometri: data/lapisan/titik-hujan.geojson; nilai: saat halaman dibuka",
       "licence": "CC BY 4.0 (Open-Meteo)",
       "is_public": true,
       "geometry_type": "Point",
@@ -123,8 +123,8 @@
         "diambil": "Saat halaman dibuka; cache 30 menit"
       },
       "notes": "Bukan stasiun pengukuran; ini titik kisi model di tengah kecamatan.",
-      "data_key": "titik_hujan",
-      "service_url": null
+      "data_key": null,
+      "service_url": "data/lapisan/titik-hujan.geojson"
     },
     {
       "id": "titik_debit",

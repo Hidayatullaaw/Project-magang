@@ -98,6 +98,7 @@ window.KONFIG = {
      Asal data layer vektor (pilih salah satu):
        data: 'kunci'   -> GeoJSON di data/vektor.js (window.DATA_ASLI.kunci)
        url: '...'      -> file GeoJSON / WFS GeoServer (butuh Live Server atau server, bukan dobel klik)
+       cadanganLokal: 'kunci' -> salinan di data/vektor.js yang dipakai bila halaman dibuka lewat file://
      jenis:
        'titik' | 'garis' | 'poligon'  -> vektor
        'pengukuran' -> nilai ukur yang ditempel ke layer titik (lokasi). sumber:
@@ -157,13 +158,20 @@ window.KONFIG = {
           info: 'Lokasi pos duga air (tinggi muka air) milik Dinas Sumber Daya Air Jawa Barat di WS Ciliwung-Cisadane, Citarum, dan Cisadea-Cibareno, diambil langsung dari server ArcGIS Pemprov Jabar lalu disaring yang berada di Bodebek (Kabupaten Bogor, Kota Bogor, Kota Depok, Kota Bekasi, Kabupaten Bekasi). Yang tersedia untuk umum hanya lokasi dan atribut posnya. Bila gagal dimuat, server Pemprov Jabar sedang tidak bisa diakses dari jaringanmu.'
         },
         {
-          id: 'titik_hujan', nama: 'Titik pantau hujan', jenis: 'titik', data: 'titik_hujan',
+          id: 'titik_hujan', nama: 'Titik pantau hujan', jenis: 'titik',
+          // GeoJSON mandiri (EPSG:4326), diekspor dari data/vektor.js lewat scripts/ekspor-lapisan.js
+          url: 'data/lapisan/titik-hujan.geojson',
+          // Salinan di data/vektor.js dipakai hanya bila halaman dibuka lewat file://
+          cadanganLokal: 'titik_hujan',
           sub: 'Pos Pantau (Statis)',
           simbol: { ikon: 'hujan', warna: '#1976d2' },
           kolomNama: 'kecamatan',
+          kolomId: 'id_titik',
+          // Klik penanda menampilkan nilai hujan terbaru lewat ID titik yang sama.
+          nilaiStasiun: true,
           judulFitur: (p) => `Titik hujan Kec. ${p.kecamatan}`,
           alias: { id_titik: 'ID titik', kecamatan: 'Kecamatan' },
-          info: 'Satu titik di bagian tengah setiap kecamatan (titik yang paling jauh dari batasnya). Nilai curah hujan Open-Meteo diambil di titik-titik ini.'
+          info: 'Satu titik di bagian tengah setiap kecamatan (titik yang paling jauh dari batasnya). Geometri diambil dari file GeoJSON mandiri; nilai curah hujan Open-Meteo diambil di titik-titik ini dan dihubungkan lewat ID titik. Ini titik kisi model, bukan pos hujan pengukuran.'
         },
         {
           id: 'titik_debit', nama: 'Titik pantau debit', jenis: 'titik', data: 'titik_debit',
@@ -502,7 +510,7 @@ window.KONFIG = {
       satuan: 'mm',
       instansi: 'Turunan batas kecamatan BIG; nilai dari Open-Meteo',
       frekuensi: 'Statis (geometri); nilai mengikuti Open-Meteo',
-      diperbarui: 'Geometri: data/vektor.js; nilai: saat halaman dibuka',
+      diperbarui: 'Geometri: data/lapisan/titik-hujan.geojson; nilai: saat halaman dibuka',
       lisensi: 'CC BY 4.0 (Open-Meteo)',
       publik: true,
       geometri: 'Point',

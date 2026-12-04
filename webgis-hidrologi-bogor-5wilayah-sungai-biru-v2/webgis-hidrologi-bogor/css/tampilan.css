@@ -180,6 +180,11 @@ tbody tr:hover { background: #eaf4f5; }
 .kartu-login { border-radius: 12px; }
 .logo-login { border-radius: 10px; background: var(--laut); }
 
+/* Nilai stasiun di popup (Phase 2) */
+.nilai-stasiun { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--garis); }
+.nilai-stasiun .nilai-utama { margin: 2px 0 0; }
+.nilai-stasiun .tren { margin-top: 2px; }
+
 /* ============ RESPONSIF ============ */
 @media (max-width: 980px) {
   :root { --tinggi-header: 52px; }
